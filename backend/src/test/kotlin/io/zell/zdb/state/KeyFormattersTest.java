@@ -110,4 +110,36 @@ final class KeyFormattersTest {
     // then
     assertThat(formatter.formatKey(key)).isEqualTo("hello");
   }
+
+  @Test
+  void shouldFormatProcessDefinitionKeyByProcessIdAndDeploymentKey() {
+    // given
+    final var cf = new DbLong();
+    final var tenantId = new DbString();
+    final var processId = new DbString();
+    final var deploymentKey = new DbLong();
+    cf.wrapLong(ZbColumnFamilies.PROCESS_DEFINITION_KEY_BY_PROCESS_ID_AND_DEPLOYMENT_KEY.getValue());
+    tenantId.wrapString("<default>");
+    processId.wrapString("order-process");
+    deploymentKey.wrapLong(2251799813685249L);
+
+    final var keyBuffer = new ExpandableArrayBuffer();
+    final var offset = new MutableInteger(0);
+    cf.write(keyBuffer, offset.getAndAdd(cf.getLength()));
+    tenantId.write(keyBuffer, offset.getAndAdd(tenantId.getLength()));
+    processId.write(keyBuffer, offset.getAndAdd(processId.getLength()));
+    deploymentKey.write(keyBuffer, offset.getAndAdd(deploymentKey.getLength()));
+
+    final var key = new byte[offset.get()];
+    keyBuffer.getBytes(0, key, 0, key.length);
+
+    // when
+    final var formatter =
+        KeyFormatters.ofDefault()
+            .forColumnFamily(
+                ZbColumnFamilies.PROCESS_DEFINITION_KEY_BY_PROCESS_ID_AND_DEPLOYMENT_KEY);
+
+    // then
+    assertThat(formatter.formatKey(key)).isEqualTo("<default>:order-process:2251799813685249");
+  }
 }

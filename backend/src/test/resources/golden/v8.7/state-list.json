@@ -39,6 +39,6 @@
 {"cf":"PROCESS_CACHE_DIGEST_BY_ID","key":"<default>:process","value":{"digest":"rKgIsQgyLAkItp2BksuCvQ=="}},
 {"cf":"MESSAGES","key":"<default>:msg:123:2251799813685267","value":-1},
 {"cf":"MESSAGES","key":"<default>:msg12:123:2251799813685268","value":-1},
-{"cf":"PROCESS_DEFINITION_KEY_BY_PROCESS_ID_AND_DEPLOYMENT_KEY","key":"00 00 00 00 00 00 00 52 00 00 00 09 3c 64 65 66 61 75 6c 74 3e 00 00 00 06 73 69 6d 70 6c 65 00 08 00 00 00 00 00 01","value":0},
-{"cf":"PROCESS_DEFINITION_KEY_BY_PROCESS_ID_AND_DEPLOYMENT_KEY","key":"00 00 00 00 00 00 00 52 00 00 00 09 3c 64 65 66 61 75 6c 74 3e 00 00 00 07 70 72 6f 63 65 73 73 00 08 00 00 00 00 00 01","value":0},
+{"cf":"PROCESS_DEFINITION_KEY_BY_PROCESS_ID_AND_DEPLOYMENT_KEY","key":"<default>:simple:2251799813685249","value":0},
+{"cf":"PROCESS_DEFINITION_KEY_BY_PROCESS_ID_AND_DEPLOYMENT_KEY","key":"<default>:process:2251799813685249","value":0},
 {"cf":"ROUTING","key":"00 00 00 00 00 00 00 60 00 00 00 07 43 55 52 52 45 4e 54","value":{"partitions":[1],"messageCorrelationStrategy":"HASH_MOD","hashModPartitionCount":1}}]}

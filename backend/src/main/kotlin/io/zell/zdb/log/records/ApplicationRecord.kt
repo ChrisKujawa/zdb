@@ -15,16 +15,20 @@
  */
 package io.zell.zdb.log.records
 
-class ApplicationRecord(val index: Long, val term: Long, val highestPosition: Long, val lowestPosition: Long) :
-    PersistedRecord {
+class ApplicationRecord(
+    val index: Long,
+    val term: Long,
+    val highestPosition: Long,
+    val lowestPosition: Long,
+) : PersistedRecord {
     val entries = mutableListOf<Record>()
 
     override fun index(): Long {
-        return index;
+        return index
     }
 
     override fun term(): Long {
-        return term;
+        return term
     }
 
     override fun toString(): String {
@@ -32,15 +36,16 @@ class ApplicationRecord(val index: Long, val term: Long, val highestPosition: Lo
         return """{"index":$index, "term":$term,"highestPosition":$highestPosition,"lowestPosition":$lowestPosition,"entries":[${entriesJson}]}"""
     }
 
-    fun entriesAsJson() : String {
-        return entries.map {
-            it.toString()
-        }.joinToString()
+    fun entriesAsJson(): String {
+        return entries
+            .map {
+                it.toString()
+            }
+            .joinToString()
     }
 
-
     fun entryAsColumn(record: Record): String {
-//        val record = Json{ignoreUnknownKeys = true}.decodeFromString<Record>(recordAsJson)
+        //        val record = Json{ignoreUnknownKeys = true}.decodeFromString<Record>(recordAsJson)
         val stringBuilder = StringBuilder()
         val separator = " "
         stringBuilder
@@ -61,16 +66,11 @@ class ApplicationRecord(val index: Long, val term: Long, val highestPosition: Lo
         val piRelatedValue = record.piRelatedValue
         piRelatedValue?.let {
             piRelatedValue.processInstanceKey?.let {
-                stringBuilder
-                    .append(separator)
-                    .append(it)
-                    .append(separator)
+                stringBuilder.append(separator).append(it).append(separator)
             }
 
             piRelatedValue.bpmnElementType?.let {
-                stringBuilder
-                    .append(it)
-                    .append(separator)
+                stringBuilder.append(it).append(separator)
             }
         }
         return stringBuilder.toString()

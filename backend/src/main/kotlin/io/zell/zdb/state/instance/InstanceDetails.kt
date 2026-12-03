@@ -18,12 +18,15 @@ package io.zell.zdb.state.instance
 import kotlinx.serialization.Serializable
 
 @Serializable
-class InstanceDetails constructor(val parentKey : Long,
-                                          val multiInstanceLoopCounter: Int,
-                                          val childTerminatedCount: Int,
-                                          val childCompletedCount: Int,
-                                          val childActivatedCount: Int,
-                                          val childCount: Int,
-                                          val interruptingEventKeyProp: String? = null,
-                                          val calledChildInstanceKeyProp: Long? = null,
-                                          val elementRecord: ElementDetails)
+class InstanceDetails
+constructor(
+    val parentKey: Long,
+    val multiInstanceLoopCounter: Int,
+    val childTerminatedCount: Int,
+    val childCompletedCount: Int,
+    val childActivatedCount: Int,
+    val childCount: Int,
+    val interruptingEventKeyProp: String? = null,
+    val calledChildInstanceKeyProp: Long? = null,
+    val elementRecord: ElementDetails,
+)

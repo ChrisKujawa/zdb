@@ -15,9 +15,7 @@
  */
 package io.zell.zdb.state
 
-/**
- * Interface which can be used to visit key-value pairs combined as elements (encoded in JSON).
- */
+/** Interface which can be used to visit key-value pairs combined as elements (encoded in JSON). */
 interface JsonElementVisitor {
     fun visit(jsonElement: String)
 }

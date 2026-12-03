@@ -42,10 +42,8 @@ mvn -pl backend test -Dtest=Version88Test   # single test class
 mvn verify                              # full pipeline: format, checkstyle, tests
 ```
 
-Formatting and license headers are applied automatically, not just checked:
-- `fmt-maven-plugin` (Google Java Format) runs in `cli` and `frontend`'s `validate`
-  phase — it is **not** bound in `backend`, so `backend` sources are not
-  auto-formatted by Maven; match the surrounding style by hand there.
+Formatting and license headers are applied automatically locally, and enforced in CI:
+- `spotless-maven-plugin` runs Google Java Format on `.java` files and `ktfmt` (`KOTLINLANG` style) on `.kt` files across every module (`backend`, `cli`, and `frontend`) during the `validate` phase (`mvn spotless:apply`), while CI enforces `mvn -B spotless:check verify`.
 - The root `license-maven-plugin` inserts an Apache-2.0 header into any file that's
   missing one, during the `compile` phase, for every module in the reactor
   (`skipExistingHeaders=true`, so it never touches a file that already has one).

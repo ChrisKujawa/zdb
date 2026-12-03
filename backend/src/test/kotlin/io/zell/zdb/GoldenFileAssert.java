@@ -25,9 +25,9 @@ import org.opentest4j.AssertionFailedError;
 
 /**
  * Compares rendered ZDB output against a committed golden file, or (re)writes it when {@code
- * -DupdateGoldens=true} is set. On mismatch, throws with a unified diff in the message so CI/console
- * logs point straight at the changed lines, while still passing the full expected/actual strings to
- * {@link AssertionFailedError} so IDEs can render their own side-by-side diff view.
+ * -DupdateGoldens=true} is set. On mismatch, throws with a unified diff in the message so
+ * CI/console logs point straight at the changed lines, while still passing the full expected/actual
+ * strings to {@link AssertionFailedError} so IDEs can render their own side-by-side diff view.
  */
 public final class GoldenFileAssert {
 
@@ -56,7 +56,8 @@ public final class GoldenFileAssert {
         actual);
   }
 
-  private static String unifiedDiff(final Path goldenFile, final String expected, final String actual) {
+  private static String unifiedDiff(
+      final Path goldenFile, final String expected, final String actual) {
     final List<String> expectedLines = expected.lines().toList();
     final List<String> actualLines = actual.lines().toList();
     final var patch = DiffUtils.diff(expectedLines, actualLines);

@@ -18,8 +18,8 @@ package io.zell.zdb.state.process
 import io.camunda.zeebe.db.impl.ZeebeDbConstants
 import io.camunda.zeebe.protocol.ZbColumnFamilies
 import io.zell.zdb.state.ZeebeDbReader
-import org.agrona.concurrent.UnsafeBuffer
 import java.nio.file.Path
+import org.agrona.concurrent.UnsafeBuffer
 
 class ProcessState(statePath: Path) {
 
@@ -35,13 +35,20 @@ class ProcessState(statePath: Path) {
         zeebeDbReader.visitDBWithPrefix(ZbColumnFamilies.PROCESS_CACHE, visitor)
     }
 
-    fun processDetails(processDefinitionKey : Long, visitor: ZeebeDbReader.JsonValueWithKeyPrefixVisitor) {
+    fun processDetails(
+        processDefinitionKey: Long,
+        visitor: ZeebeDbReader.JsonValueWithKeyPrefixVisitor,
+    ) {
         var found = false
 
         zeebeDbReader.visitDBWithPrefix(ZbColumnFamilies.DEPRECATED_PROCESS_CACHE) { key, value ->
             val keyBuffer = UnsafeBuffer(key)
             // due to the recent multi tenancy changes, the process definition key moved to the end
-            val currentProcessDefinitionKey = keyBuffer.getLong(keyBuffer.capacity() - Long.SIZE_BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER)
+            val currentProcessDefinitionKey =
+                keyBuffer.getLong(
+                    keyBuffer.capacity() - Long.SIZE_BYTES,
+                    ZeebeDbConstants.ZB_DB_BYTE_ORDER,
+                )
 
             if (currentProcessDefinitionKey == processDefinitionKey) {
                 found = true
@@ -53,8 +60,13 @@ class ProcessState(statePath: Path) {
             // for 8.3
             zeebeDbReader.visitDBWithPrefix(ZbColumnFamilies.PROCESS_CACHE) { key, value ->
                 val keyBuffer = UnsafeBuffer(key)
-                // due to the recent multi tenancy changes, the process definition key moved to the end
-                val currentProcessDefinitionKey = keyBuffer.getLong(keyBuffer.capacity() - Long.SIZE_BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER)
+                // due to the recent multi tenancy changes, the process definition key moved to the
+                // end
+                val currentProcessDefinitionKey =
+                    keyBuffer.getLong(
+                        keyBuffer.capacity() - Long.SIZE_BYTES,
+                        ZeebeDbConstants.ZB_DB_BYTE_ORDER,
+                    )
 
                 if (currentProcessDefinitionKey == processDefinitionKey) {
                     visitor.visit(key, value)

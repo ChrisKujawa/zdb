@@ -102,7 +102,9 @@ public class Version84Test {
       final var status = raftStatus.details();
 
       // then
-      assertThat(status.meta().commitIndex()).as("no commit index in the meta store for 8.4").isZero();
+      assertThat(status.meta().commitIndex())
+          .as("no commit index in the meta store for 8.4")
+          .isZero();
       assertThat(status.meta().term()).isEqualTo(1);
       assertThat(status.meta().lastFlushedIndex()).isEqualTo(15);
       assertThat(status.config().term()).isZero();
@@ -254,7 +256,9 @@ public class Version84Test {
               "parentElementInstanceKey":-1,"tenantId":"<default>"}}
               """
                   .formatted(
-                      metadata.processInstanceKey(), metadata.firstProcessKey(), metadata.processInstanceKey()));
+                      metadata.processInstanceKey(),
+                      metadata.firstProcessKey(),
+                      metadata.processInstanceKey()));
       final var logContentReader = new LogContentReader(logPath());
       logContentReader.filterForProcessInstance(metadata.processInstanceKey());
 
@@ -268,9 +272,8 @@ public class Version84Test {
               .filter(record -> record.component6() == ValueType.PROCESS_INSTANCE)
               .filter(record -> record.component7() == ProcessInstanceIntent.ELEMENT_ACTIVATED)
               .filter(record -> record.getPiRelatedValue() != null)
-              .filter(
-                  record ->
-                      record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
+              .filter(record ->
+                  record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
               .findFirst();
 
       // then
@@ -293,7 +296,8 @@ public class Version84Test {
       // then
       assertThat(records).hasSize(11);
       assertThat(records.stream().filter(RaftRecord.class::isInstance).count()).isZero();
-      assertThat(records.stream().filter(ApplicationRecord.class::isInstance).count()).isEqualTo(11);
+      assertThat(records.stream().filter(ApplicationRecord.class::isInstance).count())
+          .isEqualTo(11);
       assertThat(records.stream().map(PersistedRecord::index).max(Long::compareTo)).hasValue(15L);
       assertThat(records.stream().map(PersistedRecord::index).min(Long::compareTo)).hasValue(5L);
       assertThat(
@@ -648,12 +652,11 @@ public class Version84Test {
       final var processState = new ProcessState(runtimePath());
       final var processes = new HashMap<Long, String>();
 
-      processState.listProcesses(
-          (key, valueJson) ->
-              processes.put(
-                  new UnsafeBuffer(key)
-                      .getLong(key.length - Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
-                  valueJson));
+      processState.listProcesses((key, valueJson) ->
+          processes.put(
+              new UnsafeBuffer(key)
+                  .getLong(key.length - Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
+              valueJson));
 
       assertThat(processes)
           .containsKey(metadata.firstProcessKey())
@@ -694,7 +697,8 @@ public class Version84Test {
 
     @Test
     void shouldGetProcessInstanceDetails() throws JsonProcessingException {
-      final var actualInstanceDetails = new InstanceState(runtimePath()).getInstance(metadata.processInstanceKey());
+      final var actualInstanceDetails =
+          new InstanceState(runtimePath()).getInstance(metadata.processInstanceKey());
 
       assertThat(actualInstanceDetails).isNotNull();
       final var instanceAsJson = OBJECT_MAPPER.readTree(actualInstanceDetails);
@@ -720,7 +724,8 @@ public class Version84Test {
 
     @Test
     void shouldGetElementInstanceDetails() throws JsonProcessingException {
-      final var actualInstanceDetails = new InstanceState(runtimePath()).getInstance(metadata.elementInstanceKey());
+      final var actualInstanceDetails =
+          new InstanceState(runtimePath()).getInstance(metadata.elementInstanceKey());
 
       assertThat(actualInstanceDetails).isNotNull();
       final var instanceAsJson = OBJECT_MAPPER.readTree(actualInstanceDetails);
@@ -754,12 +759,14 @@ public class Version84Test {
 
       assertThat(list).hasSize(3);
       final var instances = list.stream().map(this::readTree).toList();
-      assertProcessInstance(instancesByElementId(instances, "process"), ProcessInstanceIntent.ELEMENT_ACTIVATED, 2);
+      assertProcessInstance(
+          instancesByElementId(instances, "process"), ProcessInstanceIntent.ELEMENT_ACTIVATED, 2);
       assertProcessInstance(
           instancesByElementId(instances, "incidentTask"),
           ProcessInstanceIntent.ELEMENT_ACTIVATING,
           0);
-      assertProcessInstance(instancesByElementId(instances, "task"), ProcessInstanceIntent.ELEMENT_ACTIVATED, 0);
+      assertProcessInstance(
+          instancesByElementId(instances, "task"), ProcessInstanceIntent.ELEMENT_ACTIVATED, 0);
     }
 
     @Test
@@ -773,7 +780,8 @@ public class Version84Test {
       final var processes = new HashMap<Long, String>();
 
       instanceState.listProcessInstances(
-          processInstanceRecordDetails -> processInstanceRecordDetails.getBpmnProcessId().equals("process"),
+          processInstanceRecordDetails ->
+              processInstanceRecordDetails.getBpmnProcessId().equals("process"),
           (key, valueJson) ->
               processes.put(
                   new UnsafeBuffer(key).getLong(Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
@@ -784,7 +792,8 @@ public class Version84Test {
 
     @Test
     void shouldGetIncidentDetails() throws JsonProcessingException {
-      final var incidentAsJson = new IncidentState(runtimePath()).incidentDetails(metadata.incidentKey());
+      final var incidentAsJson =
+          new IncidentState(runtimePath()).incidentDetails(metadata.incidentKey());
 
       assertThat(incidentAsJson).isNotNull();
       final var incident = OBJECT_MAPPER.readTree(incidentAsJson).get("incidentRecord");
@@ -820,7 +829,13 @@ public class Version84Test {
 
     private JsonNode instancesByElementId(final List<JsonNode> instances, final String elementId) {
       return instances.stream()
-          .filter(instance -> instance.get("elementRecord").get("processInstanceRecord").get("elementId").asText().equals(elementId))
+          .filter(instance ->
+              instance
+                  .get("elementRecord")
+                  .get("processInstanceRecord")
+                  .get("elementId")
+                  .asText()
+                  .equals(elementId))
           .findFirst()
           .orElseThrow();
     }
@@ -904,15 +919,18 @@ public class Version84Test {
   private static void assertIncidentRecordNode(final JsonNode incident) {
     assertThat(incident.get("bpmnProcessId").asText()).isEqualTo("process");
     assertThat(incident.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
-    assertThat(incident.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
+    assertThat(incident.get("processInstanceKey").asLong())
+        .isEqualTo(metadata.processInstanceKey());
     assertThat(incident.get("elementInstanceKey").asLong()).isEqualTo(incidentElementInstanceKey);
     assertThat(incident.get("elementId").asText()).isEqualTo("incidentTask");
     assertThat(incident.get("errorMessage").asText())
         .isEqualTo(
             """
             Expected result of the expression 'foo' to be 'NUMBER', but was 'NULL'. The evaluation reported the following warnings:
-            [NO_VARIABLE_FOUND] No variable found with name 'foo'""");
-    assertThat(incident.get("errorType").asText()).isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
+            [NO_VARIABLE_FOUND] No variable found with name 'foo'\
+            """);
+    assertThat(incident.get("errorType").asText())
+        .isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
     assertThat(incident.get("variableScopeKey").asLong()).isEqualTo(incidentElementInstanceKey);
     assertThat(incident.get("jobKey").asLong()).isEqualTo(-1);
   }

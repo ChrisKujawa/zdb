@@ -19,8 +19,8 @@ import io.camunda.zeebe.db.impl.ZeebeDbConstants
 import io.camunda.zeebe.protocol.ZbColumnFamilies
 import io.zell.zdb.state.JsonElementVisitor
 import io.zell.zdb.state.ZeebeDbReader
-import org.agrona.concurrent.UnsafeBuffer
 import java.nio.file.Path
+import org.agrona.concurrent.UnsafeBuffer
 
 class IncidentState(statePath: Path) {
 
@@ -32,14 +32,17 @@ class IncidentState(statePath: Path) {
 
     fun listIncidents(visitor: JsonElementVisitor) {
         zeebeDbReader.visitDBWithPrefix(
-            ZbColumnFamilies.INCIDENTS
+            ZbColumnFamilies.INCIDENTS,
         ) { key: ByteArray?, valueJson: String? ->
-            val incidentKey = UnsafeBuffer(key).getLong(java.lang.Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER).toString()
+            val incidentKey =
+                UnsafeBuffer(key)
+                    .getLong(java.lang.Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER)
+                    .toString()
             visitor.visit("""{"key": $incidentKey, "value": $valueJson}""")
         }
     }
 
-    fun incidentDetails(incidentKey : Long): String {
+    fun incidentDetails(incidentKey: Long): String {
         return zeebeDbReader.getValueAsJson(ZbColumnFamilies.INCIDENTS, incidentKey)
     }
 }

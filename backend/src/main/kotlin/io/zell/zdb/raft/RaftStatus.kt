@@ -18,9 +18,9 @@ package io.zell.zdb.raft
 import io.atomix.raft.cluster.RaftMember
 import io.atomix.raft.storage.system.Configuration
 import io.atomix.raft.storage.system.MetaStoreRecord
+import java.nio.file.Path
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import java.nio.file.Path
 
 class RaftStatus(partitionPath: Path) {
     private val json = Json { ignoreUnknownKeys = true }
@@ -29,8 +29,7 @@ class RaftStatus(partitionPath: Path) {
     init {
         val partitionId = partitionPath.fileName.toString()
         val metaPath = partitionPath.resolve("raft-partition-partition-$partitionId.meta")
-        val configPath =
-            partitionPath.resolve("raft-partition-partition-$partitionId.conf")
+        val configPath = partitionPath.resolve("raft-partition-partition-$partitionId.conf")
 
         reader = MetaStoreReader(metaPath, configPath)
     }
@@ -46,9 +45,12 @@ class RaftStatus(partitionPath: Path) {
     @JvmRecord
     @Serializable
     data class RaftStatusDetails(val meta: MetaStoreDetails, val config: RaftConfigDetails) {
-        constructor(metaStoreRecord: MetaStoreRecord, configuration: Configuration) : this(
+        constructor(
+            metaStoreRecord: MetaStoreRecord,
+            configuration: Configuration,
+        ) : this(
             MetaStoreDetails(metaStoreRecord),
-            RaftConfigDetails(configuration)
+            RaftConfigDetails(configuration),
         )
     }
 
@@ -58,13 +60,15 @@ class RaftStatus(partitionPath: Path) {
         val term: Long,
         val lastFlushedIndex: Long,
         val commitIndex: Long,
-        val votedFor: String
+        val votedFor: String,
     ) {
-        constructor(metaStoreRecord: MetaStoreRecord) : this(
+        constructor(
+            metaStoreRecord: MetaStoreRecord,
+        ) : this(
             metaStoreRecord.term,
             metaStoreRecord.lastFlushedIndex,
             metaStoreRecord.commitIndex,
-            metaStoreRecord.votedFor ?: ""
+            metaStoreRecord.votedFor ?: "",
         )
     }
 
@@ -77,16 +81,18 @@ class RaftStatus(partitionPath: Path) {
         val force: Boolean,
         val requiresJointConsensus: Boolean,
         val newMembers: Collection<RaftMemberDetails>,
-        val oldMembers: Collection<RaftMemberDetails>
+        val oldMembers: Collection<RaftMemberDetails>,
     ) {
-        constructor(configuration: Configuration) : this(
+        constructor(
+            configuration: Configuration,
+        ) : this(
             configuration.index,
             configuration.term,
             configuration.time,
             configuration.force,
             configuration.requiresJointConsensus(),
             configuration.newMembers.map { RaftMemberDetails(it) },
-            configuration.oldMembers.map { RaftMemberDetails(it) }
+            configuration.oldMembers.map { RaftMemberDetails(it) },
         )
     }
 
@@ -96,13 +102,15 @@ class RaftStatus(partitionPath: Path) {
         val id: String,
         val hash: Int,
         val type: String,
-        val lastUpdated: String
+        val lastUpdated: String,
     ) {
-        constructor(member: RaftMember) : this(
+        constructor(
+            member: RaftMember,
+        ) : this(
             member.memberId().id(),
             member.hash(),
             member.type.name,
-            member.lastUpdated.toString()
+            member.lastUpdated.toString(),
         )
     }
 }

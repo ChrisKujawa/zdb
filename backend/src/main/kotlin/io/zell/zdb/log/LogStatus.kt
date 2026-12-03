@@ -18,7 +18,6 @@ package io.zell.zdb.log
 import io.zell.zdb.raft.RaftLogReader
 import java.nio.file.Path
 
-
 class LogStatus(logPath: Path) {
 
     private val reader: RaftLogReader = LogFactory.newReader(logPath)
@@ -56,6 +55,4 @@ class LogStatus(logPath: Path) {
 
         return logStatusDetails
     }
-
-
 }

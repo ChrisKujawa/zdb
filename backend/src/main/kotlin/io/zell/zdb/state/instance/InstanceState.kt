@@ -18,13 +18,13 @@ package io.zell.zdb.state.instance
 import io.camunda.zeebe.protocol.ZbColumnFamilies
 import io.camunda.zeebe.protocol.record.value.BpmnElementType
 import io.zell.zdb.state.ZeebeDbReader
-import kotlinx.serialization.json.Json
 import java.nio.file.Path
 import java.util.function.Predicate
+import kotlinx.serialization.json.Json
 
 class InstanceState(statePath: Path) {
 
-    private var json: Json = Json { ignoreUnknownKeys = true}
+    private var json: Json = Json { ignoreUnknownKeys = true }
     private var zeebeDbReader: ZeebeDbReader
 
     init {
@@ -32,21 +32,29 @@ class InstanceState(statePath: Path) {
     }
 
     fun getInstance(elementInstanceKey: Long): String {
-        return zeebeDbReader.getValueAsJson(ZbColumnFamilies.ELEMENT_INSTANCE_KEY, elementInstanceKey)
+        return zeebeDbReader.getValueAsJson(
+            ZbColumnFamilies.ELEMENT_INSTANCE_KEY,
+            elementInstanceKey,
+        )
     }
 
-    fun listInstances( visitor: ZeebeDbReader.JsonValueWithKeyPrefixVisitor) {
+    fun listInstances(visitor: ZeebeDbReader.JsonValueWithKeyPrefixVisitor) {
         zeebeDbReader.visitDBWithPrefix(ZbColumnFamilies.ELEMENT_INSTANCE_KEY, visitor)
     }
 
-    fun listProcessInstances(predicate: Predicate<ProcessInstanceRecordDetails>, visitor: ZeebeDbReader.JsonValueWithKeyPrefixVisitor) {
+    fun listProcessInstances(
+        predicate: Predicate<ProcessInstanceRecordDetails>,
+        visitor: ZeebeDbReader.JsonValueWithKeyPrefixVisitor,
+    ) {
         zeebeDbReader.visitDBWithPrefix(ZbColumnFamilies.ELEMENT_INSTANCE_KEY) {
-            key: ByteArray, value: String ->
-
+            key: ByteArray,
+            value: String ->
             val instanceDetails = json.decodeFromString<InstanceDetails>(value)
             val processInstanceRecord = instanceDetails.elementRecord.processInstanceRecord
-            if (processInstanceRecord.bpmnElementType == BpmnElementType.PROCESS
-                && predicate.test(processInstanceRecord)) {
+            if (
+                processInstanceRecord.bpmnElementType == BpmnElementType.PROCESS &&
+                    predicate.test(processInstanceRecord)
+            ) {
                 visitor.visit(key, value)
             }
         }

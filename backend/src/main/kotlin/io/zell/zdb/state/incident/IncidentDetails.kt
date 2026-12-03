@@ -17,6 +17,4 @@ package io.zell.zdb.state.incident
 
 import kotlinx.serialization.Serializable
 
-@Serializable
-data class IncidentDetails(val key: Long, ) {
-}
+@Serializable data class IncidentDetails(val key: Long) {}

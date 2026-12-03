@@ -18,65 +18,69 @@ package io.zell.zdb.state
 import io.camunda.zeebe.db.impl.ZeebeDbConstants
 import io.camunda.zeebe.protocol.ZbColumnFamilies
 import io.camunda.zeebe.protocol.impl.encoding.MsgPackConverter
+import java.io.FileNotFoundException
+import java.nio.file.Path
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.agrona.concurrent.UnsafeBuffer
 import org.rocksdb.*
-import java.io.FileNotFoundException
-import java.nio.file.Path
 
 class ZeebeDbReader(statePath: Path) {
 
     private var rocksDb: RocksDB
 
     init {
-        val options = Options(
-            DBOptions(),
-            ColumnFamilyOptions()
-                .setSstPartitionerFactory(SstPartitionerFixedPrefixFactory(Long.SIZE_BYTES.toLong()))
-                .useFixedLengthPrefixExtractor(Long.SIZE_BYTES)
-        )
+        val options =
+            Options(
+                DBOptions(),
+                ColumnFamilyOptions()
+                    .setSstPartitionerFactory(
+                        SstPartitionerFixedPrefixFactory(Long.SIZE_BYTES.toLong()),
+                    )
+                    .useFixedLengthPrefixExtractor(Long.SIZE_BYTES),
+            )
 
         try {
 
-            rocksDb = OptimisticTransactionDB.openReadOnly(
-                options,
-                statePath.toString()
-            )
+            rocksDb =
+                OptimisticTransactionDB.openReadOnly(
+                    options,
+                    statePath.toString(),
+                )
         } catch (rocksEx: RocksDBException) {
             if (rocksEx.status.code == Status.Code.IOError) {
                 rocksEx.message?.let {
                     if (it.contains("No such file or directory")) {
-                        throw FileNotFoundException("Expected to find RocksDB instance under given path $statePath, but nothing found.")
+                        throw FileNotFoundException(
+                            "Expected to find RocksDB instance under given path $statePath, but nothing found.",
+                        )
                     }
                 }
             }
             throw rocksEx
         }
-
-
     }
 
-
     /**
-     * General visitor which is used to consume key-value pairs with corresponding
-     * already parsed column family.
+     * General visitor which is used to consume key-value pairs with corresponding already parsed
+     * column family.
      */
     fun interface Visitor {
         fun visit(cf: String, key: ByteArray, value: ByteArray)
     }
 
     /**
-     * Visitor to consume values already marshalled as json, keys are still plain bytes and column family
-     * already parsed as enum.
+     * Visitor to consume values already marshalled as json, keys are still plain bytes and column
+     * family already parsed as enum.
      */
     fun interface JsonValueVisitor {
         fun visit(cf: String, key: ByteArray, valueJson: String)
     }
 
     /**
-     * Visitor to consume values already marshalled as json, keys are still plain bytes. Column families are
-     * skipped, since this visitor is used for prefix iteration, where the prefix should be always the same.
+     * Visitor to consume values already marshalled as json, keys are still plain bytes. Column
+     * families are skipped, since this visitor is used for prefix iteration, where the prefix
+     * should be always the same.
      */
     fun interface JsonValueWithKeyPrefixVisitor {
         fun visit(key: ByteArray, valueJson: String)
@@ -85,18 +89,14 @@ class ZeebeDbReader(statePath: Path) {
     private fun convertColumnFamilyToArray(cf: ZbColumnFamilies): ByteArray {
         val array = ByteArray(Long.SIZE_BYTES)
         val buffer = UnsafeBuffer(array)
-        buffer.putLong(0, cf.ordinal.toLong(), ZeebeDbConstants.ZB_DB_BYTE_ORDER);
+        buffer.putLong(0, cf.ordinal.toLong(), ZeebeDbConstants.ZB_DB_BYTE_ORDER)
         return array
     }
 
-    /**
-     * Visit key-value pairs which start with the given column family as prefix.
-     */
+    /** Visit key-value pairs which start with the given column family as prefix. */
     fun visitDBWithPrefix(cf: ZbColumnFamilies, visitor: JsonValueWithKeyPrefixVisitor) {
         val prefixArray = convertColumnFamilyToArray(cf)
-        val readOptions = ReadOptions()
-            .setPrefixSameAsStart(true)
-            .setTotalOrderSeek(false)
+        val readOptions = ReadOptions().setPrefixSameAsStart(true).setTotalOrderSeek(false)
         rocksDb.newIterator(rocksDb.defaultColumnFamily, readOptions).use {
             it.seek(prefixArray)
             while (it.isValid) {
@@ -130,7 +130,7 @@ class ZeebeDbReader(statePath: Path) {
                 if (enumOrdinal < ZbColumnFamilies.values().size) {
                     cfName = ZbColumnFamilies.values()[enumOrdinal].name
                 } else {
-                    cfName = "$enumOrdinal (UNKNOWN)";
+                    cfName = "$enumOrdinal (UNKNOWN)"
                 }
 
                 visitor.visit(cfName, key, value)
@@ -163,7 +163,6 @@ class ZeebeDbReader(statePath: Path) {
         }
         return "{}"
     }
-
 
     fun stateStatistics(): Map<String, Int> {
         val countMap = mutableMapOf<String, Int>()

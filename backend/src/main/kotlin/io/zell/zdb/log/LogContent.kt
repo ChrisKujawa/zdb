@@ -28,32 +28,36 @@ class LogContent {
     }
 
     fun asDotFile(): String {
-        val content = StringBuilder("digraph log {")
-            .append(System.lineSeparator())
-            .append("rankdir=\"RL\"")
-            .append(";")
-            .append(System.lineSeparator())
+        val content =
+            StringBuilder("digraph log {")
+                .append(System.lineSeparator())
+                .append("rankdir=\"RL\"")
+                .append(";")
+                .append(System.lineSeparator())
 
         records
             .filterIsInstance<ApplicationRecord>()
             .flatMap { it.entries }
-            .forEach{
+            .forEach {
                 addEventAsDotNode(it, content)
             }
-        content.append(System.lineSeparator())
-            .append("}")
+        content.append(System.lineSeparator()).append("}")
         return content.toString()
     }
 
     private fun addEventAsDotNode(
         entry: Record,
-        content: java.lang.StringBuilder
+        content: java.lang.StringBuilder,
     ) {
-        content.append(entry.position)
+        content
+            .append(entry.position)
             .append(" [label=\"")
-            .append("\\n").append(entry.recordType)
-            .append("\\n").append(entry.valueType.name)
-            .append("\\n").append(entry.intent.name())
+            .append("\\n")
+            .append(entry.recordType)
+            .append("\\n")
+            .append(entry.valueType.name)
+            .append("\\n")
+            .append(entry.intent.name())
 
         if (entry.valueType == ValueType.PROCESS_INSTANCE) {
             val piRelatedValue = entry.piRelatedValue
@@ -73,12 +77,14 @@ class LogContent {
         }
 
         content
-            .append("\\nKey: ").append(entry.key)
+            .append("\\nKey: ")
+            .append(entry.key)
             .append("\"]")
             .append(";")
             .append(System.lineSeparator())
         if (entry.sourceRecordPosition != -1L) {
-            content.append(entry.position)
+            content
+                .append(entry.position)
                 .append(" -> ")
                 .append(entry.sourceRecordPosition)
                 .append(";")

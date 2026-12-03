@@ -29,10 +29,10 @@ class IntentSerializer : KSerializer<Intent> {
         TODO("Not yet implemented")
     }
 
-    override val descriptor: SerialDescriptor
-        = buildClassSerialDescriptor("Intent") {
-        element<String>("intent")
-    }
+    override val descriptor: SerialDescriptor =
+        buildClassSerialDescriptor("Intent") {
+            element<String>("intent")
+        }
 
     override fun serialize(encoder: Encoder, value: Intent) {
         encoder.encodeString(value.name())

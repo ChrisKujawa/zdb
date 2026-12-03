@@ -35,6 +35,6 @@ class LogWriter(val out: OutputStream, val reader: LogContentReader) {
             printWriter.print(separator + record.asColumnString())
             separator = ""
         }
-        printWriter.flush();
+        printWriter.flush()
     }
 }

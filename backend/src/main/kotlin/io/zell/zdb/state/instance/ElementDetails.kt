@@ -19,6 +19,9 @@ import io.camunda.zeebe.protocol.record.intent.ProcessInstanceIntent
 import kotlinx.serialization.Serializable
 
 @Serializable
-class ElementDetails constructor(val key : Long,
-                                        val state: ProcessInstanceIntent,
-                                        val processInstanceRecord: ProcessInstanceRecordDetails)
+class ElementDetails
+constructor(
+    val key: Long,
+    val state: ProcessInstanceIntent,
+    val processInstanceRecord: ProcessInstanceRecordDetails,
+)

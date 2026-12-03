@@ -26,10 +26,12 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
 
-class MetaStoreReader @JvmOverloads constructor(
+class MetaStoreReader
+@JvmOverloads
+constructor(
     private val metaPath: Path,
     private val configPath: Path,
-    private val serializer: MetaStoreSerializer = MetaStoreSerializer()
+    private val serializer: MetaStoreSerializer = MetaStoreSerializer(),
 ) {
     fun readConfig(): Configuration {
         try {

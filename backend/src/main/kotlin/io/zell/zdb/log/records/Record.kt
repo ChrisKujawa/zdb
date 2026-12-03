@@ -26,25 +26,25 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
 @Serializable
-data class Record(val position: Long,
-                  val sourceRecordPosition: Long,
-                  val timestamp: Long,
-                  val key: Long,
-                  val recordType: RecordType,
-                  val valueType: ValueType,
-                  @Serializable(with = IntentSerializer::class)
-                  val intent: Intent,
-                  val rejectionType: RejectionType? = RejectionType.NULL_VAL,
-                  val rejectionReason: String? = "",
-                  val requestId: Long? = 0,
-                  val requestStreamId: Int = 0,
-                  val protocolVersion: Int,
-                  val brokerVersion: String,
-                  val recordVersion: Int ? = 0,
-                  val authData: String ? = "",
-                  val recordValue: JsonElement,
-                  /*Transient marks to ignore the property during serialization */
-                  @Transient val piRelatedValue: ProcessInstanceRelatedValue? = null
+data class Record(
+    val position: Long,
+    val sourceRecordPosition: Long,
+    val timestamp: Long,
+    val key: Long,
+    val recordType: RecordType,
+    val valueType: ValueType,
+    @Serializable(with = IntentSerializer::class) val intent: Intent,
+    val rejectionType: RejectionType? = RejectionType.NULL_VAL,
+    val rejectionReason: String? = "",
+    val requestId: Long? = 0,
+    val requestStreamId: Int = 0,
+    val protocolVersion: Int,
+    val brokerVersion: String,
+    val recordVersion: Int? = 0,
+    val authData: String? = "",
+    val recordValue: JsonElement,
+    /*Transient marks to ignore the property during serialization */
+    @Transient val piRelatedValue: ProcessInstanceRelatedValue? = null,
 ) {
     override fun toString(): String {
         return Json.encodeToString(this)

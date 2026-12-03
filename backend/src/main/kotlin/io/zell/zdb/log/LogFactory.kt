@@ -24,9 +24,7 @@ class LogFactory {
 
     companion object {
 
-        /**
-         * Necessary for the file names, log files.
-         */
+        /** Necessary for the file names, log files. */
         private const val PARTITION_NAME_FORMAT = "raft-partition-partition-%d"
         private const val MAX_SEGMENT_SIZE = 128 * 1024 * 1024
 
@@ -34,13 +32,14 @@ class LogFactory {
             val partitionName = extractPartitionNameFromPath(logPath)
 
             val builder = SegmentedReadOnlyJournal.builder()
-            val readOnlyJournal = builder
-                .withDirectory(logPath.toFile())
-                .withName(partitionName)
-                .withMaxSegmentSize(MAX_SEGMENT_SIZE)
-                .build()
+            val readOnlyJournal =
+                builder
+                    .withDirectory(logPath.toFile())
+                    .withName(partitionName)
+                    .withMaxSegmentSize(MAX_SEGMENT_SIZE)
+                    .build()
 
-            return RaftLogUncommittedReader(readOnlyJournal.openReader());
+            return RaftLogUncommittedReader(readOnlyJournal.openReader())
         }
 
         private fun extractPartitionNameFromPath(logPath: Path): String {
@@ -48,10 +47,11 @@ class LogFactory {
                 val partitionId = logPath.fileName.toString().toInt()
                 String.format(PARTITION_NAME_FORMAT, partitionId)
             } catch (nfe: NumberFormatException) {
-                val errorMsg = String.format(
-                    "Expected to extract partition as integer from path, but path was '%s'.",
-                    logPath
-                )
+                val errorMsg =
+                    String.format(
+                        "Expected to extract partition as integer from path, but path was '%s'.",
+                        logPath,
+                    )
                 throw IllegalArgumentException(errorMsg, nfe)
             }
         }

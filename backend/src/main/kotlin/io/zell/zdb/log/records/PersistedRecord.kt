@@ -16,8 +16,11 @@
 package io.zell.zdb.log.records
 
 interface PersistedRecord {
-    fun index() : Long
-    fun term() : Long
-    override fun toString() : String
+    fun index(): Long
+
+    fun term(): Long
+
+    override fun toString(): String
+
     fun asColumnString(): String
 }

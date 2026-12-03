@@ -62,8 +62,8 @@
         <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
         <maven.compiler.release>21</maven.compiler.release>
         <plugin.version.checkstyle>3.6.0</plugin.version.checkstyle>
-        <plugin.version.fmt>2.29</plugin.version.fmt>
         <plugin.version.license>5.1.2</plugin.version.license>
+        <plugin.version.spotless>3.12.0</plugin.version.spotless>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.organization>zelldon-github</sonar.organization>
@@ -173,6 +173,36 @@
         </pluginManagement>
 
         <plugins>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${plugin.version.spotless}</version>
+                <configuration>
+                    <java>
+                        <includes>
+                            <include>src/**/*.java</include>
+                        </includes>
+                        <googleJavaFormat/>
+                    </java>
+                    <kotlin>
+                        <includes>
+                            <include>src/**/*.kt</include>
+                        </includes>
+                        <ktfmt>
+                            <style>KOTLINLANG</style>
+                        </ktfmt>
+                    </kotlin>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotless-apply</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>apply</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

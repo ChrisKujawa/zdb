@@ -16,7 +16,6 @@
  */
 package io.zell.zdb.journal;
 
-
 import java.util.Iterator;
 
 public interface JournalReader extends Iterator<ReadOnlyJournalRecord>, AutoCloseable {
@@ -25,15 +24,15 @@ public interface JournalReader extends Iterator<ReadOnlyJournalRecord>, AutoClos
    * Seek to a record at the given index. if seek(index) return true, {@link JournalReader#next()}
    * should return a record at index.
    *
-   * <p>If the journal is empty, it will return {@link ReadOnlyJournal#getFirstIndex()}, but it should not
-   * do anything.
+   * <p>If the journal is empty, it will return {@link ReadOnlyJournal#getFirstIndex()}, but it
+   * should not do anything.
    *
-   * <p>If the index is less than {@link ReadOnlyJournal#getFirstIndex()}, {@link JournalReader#next()}
-   * should return a record at index {@link ReadOnlyJournal#getFirstIndex()}.
+   * <p>If the index is less than {@link ReadOnlyJournal#getFirstIndex()}, {@link
+   * JournalReader#next()} should return a record at index {@link ReadOnlyJournal#getFirstIndex()}.
    *
-   * <p>If the index is greater than {@link ReadOnlyJournal#getLastIndex()}, the read is positioned past the
-   * end of the journal, such that {@link JournalReader#hasNext()} will return false. In this case,
-   * the returned index would be {@code {@link ReadOnlyJournal#getLastIndex()} + 1}.
+   * <p>If the index is greater than {@link ReadOnlyJournal#getLastIndex()}, the read is positioned
+   * past the end of the journal, such that {@link JournalReader#hasNext()} will return false. In
+   * this case, the returned index would be {@code {@link ReadOnlyJournal#getLastIndex()} + 1}.
    *
    * <p>Callers are expected to call {@link #hasNext()} after a seek, regardless of the result
    * returned.
@@ -52,7 +51,8 @@ public interface JournalReader extends Iterator<ReadOnlyJournalRecord>, AutoClos
    * <p>Callers are expected to call {@link #hasNext()} after a seek, regardless of the result
    * returned.
    *
-   * <p>If the journal is empty, then the index returned is the {@link ReadOnlyJournal#getFirstIndex()}.
+   * <p>If the journal is empty, then the index returned is the {@link
+   * ReadOnlyJournal#getFirstIndex()}.
    *
    * @return the first index of the journal
    */
@@ -67,8 +67,9 @@ public interface JournalReader extends Iterator<ReadOnlyJournalRecord>, AutoClos
    * <p>Callers are expected to call {@link #hasNext()} after a seek, regardless of the result
    * returned.
    *
-   * <p>If the journal is empty, then the index returned is the {@link ReadOnlyJournal#getLastIndex()},
-   * which may be lower than {@link ReadOnlyJournal#getFirstIndex()}.
+   * <p>If the journal is empty, then the index returned is the {@link
+   * ReadOnlyJournal#getLastIndex()}, which may be lower than {@link
+   * ReadOnlyJournal#getFirstIndex()}.
    *
    * @return the last index of the journal
    */

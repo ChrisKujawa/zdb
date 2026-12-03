@@ -20,19 +20,18 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 @Serializable
-class RaftRecord(val index: Long, val term : Long) : PersistedRecord {
+class RaftRecord(val index: Long, val term: Long) : PersistedRecord {
     override fun index(): Long {
-        return index;
+        return index
     }
 
     override fun term(): Long {
-        return term;
+        return term
     }
 
     override fun toString(): String {
-        return Json.encodeToString(this);
+        return Json.encodeToString(this)
     }
-
 
     override fun asColumnString(): String {
         return """$index $term """

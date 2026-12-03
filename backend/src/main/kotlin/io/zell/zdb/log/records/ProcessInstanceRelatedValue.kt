@@ -22,4 +22,5 @@ import kotlinx.serialization.Serializable
 data class ProcessInstanceRelatedValue(
     val processInstanceKey: Long? = null,
     val bpmnElementType: BpmnElementType? = null,
-    val processDefinitionKey: Long? = null)
+    val processDefinitionKey: Long? = null,
+)

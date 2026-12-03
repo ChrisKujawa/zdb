@@ -22,7 +22,6 @@ import java.nio.file.Path
 
 class LogSearch(logPath: Path) {
 
-
     private val reader: LogContentReader = LogContentReader(logPath)
 
     fun searchPosition(position: Long): Record? {
@@ -30,7 +29,7 @@ class LogSearch(logPath: Path) {
             return null
         }
 
-        reader.seekToPosition(position);
+        reader.seekToPosition(position)
 
         while (reader.hasNext()) {
             val entry = reader.next()
@@ -38,7 +37,7 @@ class LogSearch(logPath: Path) {
             if (entry is ApplicationRecord) {
                 if (entry.lowestPosition > position) {
                     // nothing can be found in this entry and the entries afterwards
-                    return null;
+                    return null
                 } else if (entry.highestPosition < position) {
                     // nothing in this batch will match with the search position, check the next
                     continue
@@ -47,7 +46,7 @@ class LogSearch(logPath: Path) {
                     entry.entries.forEach {
                         if (it.position == position) {
                             // found!
-                            return it;
+                            return it
                         }
                     }
                 }
@@ -74,5 +73,4 @@ class LogSearch(logPath: Path) {
 
         return null
     }
-
 }

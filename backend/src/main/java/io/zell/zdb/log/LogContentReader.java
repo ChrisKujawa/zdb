@@ -33,6 +33,7 @@ import io.zell.zdb.log.records.old.RecordMetadataBefore83;
 import io.zell.zdb.raft.RaftLogReader;
 import java.nio.file.Path;
 import java.util.Iterator;
+import java.util.NoSuchElementException;
 import java.util.function.Predicate;
 import org.agrona.concurrent.UnsafeBuffer;
 
@@ -54,11 +55,13 @@ public class LogContentReader implements Iterator<PersistedRecord> {
   @Override
   public boolean hasNext() {
     if (!reader.hasNext()) {
+      next = null;
       return false;
     }
 
     next = convertToPersistedRecord(reader.next());
     if (!isInLimit.test(next)) {
+      next = null;
       return false;
     }
 
@@ -66,7 +69,11 @@ public class LogContentReader implements Iterator<PersistedRecord> {
       return true;
     }
 
-    return applyFiltering();
+    var found = applyFiltering();
+    if (!found) {
+      next = null;
+    }
+    return found;
   }
 
   private boolean applyFiltering() {
@@ -93,7 +100,12 @@ public class LogContentReader implements Iterator<PersistedRecord> {
 
   @Override
   public PersistedRecord next() {
-    return next;
+    if (next == null) {
+      throw new NoSuchElementException("No current record available; call hasNext() first.");
+    }
+    var current = next;
+    next = null;
+    return current;
   }
 
   private PersistedRecord convertToPersistedRecord(IndexedRaftLogEntryImpl entry) {

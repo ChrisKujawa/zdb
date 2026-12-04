@@ -16,6 +16,7 @@
 package io.zell.zdb.log;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.StringWriter;
 
 public class LogStatusDetails {
 
@@ -69,10 +70,28 @@ public class LogStatusDetails {
 
   @Override
   public String toString() {
-    try {
-      return OBJECT_MAPPER.writeValueAsString(this);
+    var sw = new StringWriter();
+    try (var gen = OBJECT_MAPPER.getFactory().createGenerator(sw)) {
+      gen.writeStartObject();
+      if (lowestRecordPosition != Long.MAX_VALUE) {
+        gen.writeNumberField("lowestRecordPosition", lowestRecordPosition);
+      }
+      if (highestRecordPosition != Long.MIN_VALUE) {
+        gen.writeNumberField("highestRecordPosition", highestRecordPosition);
+      }
+      if (lowestIndex != Long.MAX_VALUE) {
+        gen.writeNumberField("lowestIndex", lowestIndex);
+      }
+      if (highestIndex != Long.MIN_VALUE) {
+        gen.writeNumberField("highestIndex", highestIndex);
+      }
+      if (highestTerm != Long.MIN_VALUE) {
+        gen.writeNumberField("highestTerm", highestTerm);
+      }
+      gen.writeEndObject();
     } catch (Exception e) {
       throw new RuntimeException("Failed to serialize LogStatusDetails to JSON", e);
     }
+    return sw.toString();
   }
 }

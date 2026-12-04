@@ -16,15 +16,22 @@
 package io.zell.zdb.state.instance;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.Objects;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record InstanceDetails(
-    long parentKey,
-    int multiInstanceLoopCounter,
-    int childTerminatedCount,
-    int childCompletedCount,
-    int childActivatedCount,
-    int childCount,
+    @JsonProperty(required = true) long parentKey,
+    @JsonProperty(required = true) int multiInstanceLoopCounter,
+    @JsonProperty(required = true) int childTerminatedCount,
+    @JsonProperty(required = true) int childCompletedCount,
+    @JsonProperty(required = true) int childActivatedCount,
+    @JsonProperty(required = true) int childCount,
     String interruptingEventKeyProp,
     Long calledChildInstanceKeyProp,
-    ElementDetails elementRecord) {}
+    @JsonProperty(required = true) ElementDetails elementRecord) {
+
+  public InstanceDetails {
+    Objects.requireNonNull(elementRecord, "elementRecord must not be null");
+  }
+}

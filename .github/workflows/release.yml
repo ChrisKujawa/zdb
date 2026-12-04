@@ -46,7 +46,6 @@ jobs:
         with:
           java-version: '25.0.5+8.0.LTS'
           distribution: 'temurin'
-          cache: 'maven'
 
       - name: Resolve release versions
         id: versions

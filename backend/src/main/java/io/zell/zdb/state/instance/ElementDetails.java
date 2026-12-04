@@ -16,8 +16,18 @@
 package io.zell.zdb.state.instance;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.camunda.zeebe.protocol.record.intent.ProcessInstanceIntent;
+import java.util.Objects;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record ElementDetails(
-    long key, ProcessInstanceIntent state, ProcessInstanceRecordDetails processInstanceRecord) {}
+    @JsonProperty(required = true) long key,
+    @JsonProperty(required = true) ProcessInstanceIntent state,
+    @JsonProperty(required = true) ProcessInstanceRecordDetails processInstanceRecord) {
+
+  public ElementDetails {
+    Objects.requireNonNull(state, "state must not be null");
+    Objects.requireNonNull(processInstanceRecord, "processInstanceRecord must not be null");
+  }
+}

@@ -19,6 +19,7 @@ import io.zell.zdb.journal.file.SegmentedReadOnlyJournal;
 import io.zell.zdb.raft.RaftLogReader;
 import io.zell.zdb.raft.RaftLogUncommittedReader;
 import java.nio.file.Path;
+import java.util.Objects;
 
 public class LogFactory {
 
@@ -43,7 +44,7 @@ public class LogFactory {
 
   private static String extractPartitionNameFromPath(Path logPath) {
     try {
-      var partitionId = Integer.parseInt(logPath.getFileName().toString());
+      var partitionId = Integer.parseInt(Objects.toString(logPath.getFileName(), ""));
       return String.format(PARTITION_NAME_FORMAT, partitionId);
     } catch (NumberFormatException nfe) {
       var errorMsg =

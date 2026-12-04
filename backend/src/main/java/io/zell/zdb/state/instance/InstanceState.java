@@ -15,6 +15,7 @@
  */
 package io.zell.zdb.state.instance;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.camunda.zeebe.protocol.ZbColumnFamilies;
@@ -26,7 +27,9 @@ import java.util.function.Predicate;
 public class InstanceState {
 
   private final ObjectMapper objectMapper =
-      new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+      new ObjectMapper()
+          .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+          .configure(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, true);
   private final ZeebeDbReader zeebeDbReader;
 
   public InstanceState(Path statePath) {
@@ -47,15 +50,16 @@ public class InstanceState {
     zeebeDbReader.visitDBWithPrefix(
         ZbColumnFamilies.ELEMENT_INSTANCE_KEY,
         (key, value) -> {
+          final InstanceDetails instanceDetails;
           try {
-            var instanceDetails = objectMapper.readValue(value, InstanceDetails.class);
-            var processInstanceRecord = instanceDetails.elementRecord().processInstanceRecord();
-            if (processInstanceRecord.bpmnElementType() == BpmnElementType.PROCESS
-                && predicate.test(processInstanceRecord)) {
-              visitor.visit(key, value);
-            }
-          } catch (Exception e) {
+            instanceDetails = objectMapper.readValue(value, InstanceDetails.class);
+          } catch (JsonProcessingException | IllegalArgumentException e) {
             throw new RuntimeException("Failed to deserialize InstanceDetails", e);
+          }
+          var processInstanceRecord = instanceDetails.elementRecord().processInstanceRecord();
+          if (processInstanceRecord.bpmnElementType() == BpmnElementType.PROCESS
+              && predicate.test(processInstanceRecord)) {
+            visitor.visit(key, value);
           }
         });
   }

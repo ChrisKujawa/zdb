@@ -1,0 +1,143 @@
+/*
+ * Copyright © 2021 Christopher Kujawa (zelldon91@gmail.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package io.zell.zdb;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import io.camunda.zeebe.db.impl.ZeebeDbConstants;
+import io.camunda.zeebe.protocol.ZbColumnFamilies;
+import io.camunda.zeebe.test.util.MsgPackUtil;
+import io.zell.zdb.log.LogContentReader;
+import io.zell.zdb.log.LogFactory;
+import io.zell.zdb.log.LogStatusDetails;
+import io.zell.zdb.state.instance.InstanceState;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+import java.util.NoSuchElementException;
+import org.agrona.concurrent.UnsafeBuffer;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.rocksdb.FlushOptions;
+import org.rocksdb.RocksDB;
+
+final class MigrationEdgeCaseTest {
+
+  private static SnapshotFixture fixture;
+
+  @BeforeAll
+  static void setUpSnapshot() throws IOException {
+    fixture = SnapshotFixture.unzip(Path.of("src/test/resources/zeebe-states/v8.8.zip"), "v8.8");
+  }
+
+  @AfterAll
+  static void tearDownSnapshot() throws IOException {
+    if (fixture != null) {
+      fixture.cleanup();
+    }
+  }
+
+  @Test
+  void shouldOmitDefaultSentinelsInLogStatusDetails() {
+    // given
+    final var emptyDetails = new LogStatusDetails();
+
+    final var raftOnlyDetails = new LogStatusDetails();
+    raftOnlyDetails.setLowestIndex(1);
+    raftOnlyDetails.setHighestIndex(3);
+    raftOnlyDetails.setHighestTerm(2);
+
+    // when / then
+    assertThat(emptyDetails.toString()).isEqualTo("{}");
+    assertThat(raftOnlyDetails.toString())
+        .isEqualTo("{\"lowestIndex\":1,\"highestIndex\":3,\"highestTerm\":2}");
+  }
+
+  @Test
+  void shouldThrowIllegalArgumentExceptionWhenLogPathHasNoFileName() {
+    // when / then
+    assertThatThrownBy(() -> LogFactory.newReader(Path.of("/")))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Expected to extract partition as integer from path, but path was '/'.");
+  }
+
+  @Test
+  void shouldThrowNoSuchElementExceptionWhenCallingNextWithoutHasNext() {
+    // given
+    final var logPath = ZeebePaths.getLogPath(fixture.snapshotDir().toFile(), "1");
+    final var uninitializedReader = new LogContentReader(logPath);
+
+    final var filteredEmptyReader = new LogContentReader(logPath);
+    filteredEmptyReader.filterForProcessInstance(0xCAFE);
+    assertThat(filteredEmptyReader.hasNext()).isFalse();
+
+    final var drainedReader = new LogContentReader(logPath);
+    while (drainedReader.hasNext()) {
+      drainedReader.next();
+    }
+
+    // when / then
+    assertThatThrownBy(uninitializedReader::next).isInstanceOf(NoSuchElementException.class);
+    assertThatThrownBy(filteredEmptyReader::next).isInstanceOf(NoSuchElementException.class);
+    assertThatThrownBy(drainedReader::next).isInstanceOf(NoSuchElementException.class);
+  }
+
+  @Test
+  void shouldPropagateVisitorExceptionsWithoutWrappingInInstanceState() {
+    // given
+    final var runtimePath = ZeebePaths.getRuntimePath(fixture.snapshotDir().toFile(), "1");
+    final var instanceState = new InstanceState(runtimePath);
+
+    // when / then
+    assertThatThrownBy(() ->
+            instanceState.listProcessInstances(
+                record -> true,
+                (k, v) -> {
+                  throw new UncheckedIOException(new IOException("disk full"));
+                }))
+        .isInstanceOf(UncheckedIOException.class)
+        .hasMessageContaining("disk full");
+  }
+
+  @Test
+  void shouldFailFastWhenCorruptedElementInstanceMissesRequiredFields(@TempDir final Path tempDir)
+      throws Exception {
+    // given
+    try (final var rocksDb = RocksDB.open(tempDir.toString())) {
+      final byte[] keyBytes = new byte[16];
+      final var keyBuffer = new UnsafeBuffer(keyBytes);
+      keyBuffer.putLong(
+          0, ZbColumnFamilies.ELEMENT_INSTANCE_KEY.getValue(), ZeebeDbConstants.ZB_DB_BYTE_ORDER);
+      keyBuffer.putLong(Long.BYTES, 42L, ZeebeDbConstants.ZB_DB_BYTE_ORDER);
+
+      rocksDb.put(
+          keyBytes,
+          MsgPackUtil.asMsgPackReturnArray(
+              "{\"parentKey\":-1,\"childCount\":0,\"elementRecord\":{\"state\":\"ELEMENT_ACTIVATED\"}}"));
+      rocksDb.flush(new FlushOptions().setWaitForFlush(true));
+    }
+
+    final var instanceState = new InstanceState(tempDir);
+
+    // when / then
+    assertThatThrownBy(() -> instanceState.listProcessInstances(r -> true, (k, v) -> {}))
+        .isInstanceOf(RuntimeException.class)
+        .hasMessageContaining("Failed to deserialize InstanceDetails");
+  }
+}

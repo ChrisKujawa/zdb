@@ -15,10 +15,8 @@
  */
 package io.zell.zdb.log.records;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import io.camunda.zeebe.protocol.record.RecordType;
 import io.camunda.zeebe.protocol.record.RejectionType;
 import io.camunda.zeebe.protocol.record.ValueType;
@@ -32,7 +30,7 @@ public record Record(
     long key,
     RecordType recordType,
     ValueType valueType,
-    @JsonSerialize(using = IntentSerializer.class) Intent intent,
+    Intent intent,
     RejectionType rejectionType,
     String rejectionReason,
     Long requestId,
@@ -42,15 +40,14 @@ public record Record(
     Integer recordVersion,
     String authData,
     JsonNode recordValue,
-    @JsonIgnore ProcessInstanceRelatedValue piRelatedValue) {
+    ProcessInstanceRelatedValue piRelatedValue) {
 
   private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
   @Override
   public String toString() {
-    try {
-      var sw = new StringWriter();
-      var gen = OBJECT_MAPPER.getFactory().createGenerator(sw);
+    var sw = new StringWriter();
+    try (var gen = OBJECT_MAPPER.getFactory().createGenerator(sw)) {
       gen.writeStartObject();
       gen.writeNumberField("position", position);
       gen.writeNumberField("sourceRecordPosition", sourceRecordPosition);
@@ -82,10 +79,9 @@ public record Record(
       gen.writeFieldName("recordValue");
       gen.writeTree(recordValue);
       gen.writeEndObject();
-      gen.close();
-      return sw.toString();
     } catch (Exception e) {
       throw new RuntimeException("Failed to serialize Record to JSON", e);
     }
+    return sw.toString();
   }
 }

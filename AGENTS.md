@@ -20,14 +20,14 @@ haven't captured what happened. Java 21+, multi-module Maven. Supports Zeebe ver
 | Module     | Contents                                                                |
 |------------|--------------------------------------------------------------------------|
 | `backend`  | Core logic: state/log/raft readers, `ZeebeDbReader`, per-version tests   |
-| `cli`      | picocli-based CLI facade (`ZeebeDebugger`, `IncidentCommand`, ...)       |
+| `cli`      | picocli-based CLI facade (`ZeebeDebugger`, `IncidentCommand`, ...; no test sources yet) |
 | `frontend` | JavaFX GUI (currently untested, no test sources)                         |
 
-All modules use standard Maven `src/main/java` and `src/test/java` directories.
+All modules use standard Maven source roots (`src/main/java`; `backend` tests live in `backend/src/test/java`).
 
 ## Build & verify
 
-No Maven wrapper: use the system `mvn` (Java 21+ required). CI runs `mvn -B spotless:check verify`
+No Maven wrapper: use the system `mvn` (Java 21+ required). CI runs `mvn -B license:check spotless:check verify`
 against the whole reactor; this project is small enough that module-scoped builds are
 a convenience for a fast inner loop, not a hard requirement the way they are in large
 monorepos.
@@ -39,12 +39,12 @@ mvn verify                              # full pipeline: format, checkstyle, tes
 ```
 
 Formatting and license headers are applied automatically locally, and enforced in CI:
-- `spotless-maven-plugin` (Google Java Format) runs across every module (`backend`,
-  `cli`, and `frontend`) during the `validate` phase (`mvn spotless:apply`), while CI
-  enforces `mvn -B spotless:check verify`.
-- The root `license-maven-plugin` inserts an Apache-2.0 header into any file that's
-  missing one, during the `compile` phase, for every module in the reactor
-  (`skipExistingHeaders=true`, so it never touches a file that already has one).
+- The root `license-maven-plugin` inserts an Apache-2.0 header into any `.java` file
+  that is missing one during `validate` (`skipExistingHeaders=true`, so existing headers
+  are untouched), and CI enforces `license:check`.
+- `spotless-maven-plugin` (Google Java Format) runs right after `license-maven-plugin`
+  across every module (`backend`, `cli`, and `frontend`) during `validate`
+  (`mvn spotless:apply`), while CI enforces `spotless:check`.
 - Checkstyle (`cli` module only) **fails** the build on violation
   (`failOnViolation=true`, bound to `validate`) — these must be fixed by hand, they
   are not auto-fixed.
@@ -59,12 +59,13 @@ Formatting and license headers are applied automatically locally, and enforced i
   `src/test/resources/zeebe-states/<version>.zip`** fixture with fresh keys/timestamps
   every run. Only run them intentionally, and diff the resulting zip before deciding
   to commit it — never as part of routine verification.
-- `SnapshotFixture` (`backend/src/test/java/io/zell/zdb/SnapshotFixture.java`) is
-  the shared helper for both directions of that zip: `unzip()` / `cleanup()` for
-  tests that consume a pre-committed snapshot, `pack()` / `copyDirectory()` /
-  `deleteRecursively()` for the `SnapshotGenerator*Test` that produces one. Extend
-  this class instead of re-implementing zip/copy/delete logic in a new version's
-  generator test.
+- `SnapshotFixture` (`backend/src/test/java/io/zell/zdb/SnapshotFixture.java`) and
+  `SnapshotGeneratorSupport` (`backend/src/test/java/io/zell/zdb/SnapshotGeneratorSupport.java`)
+  are the shared helpers for snapshot zips: `SnapshotFixture.unzip()` / `cleanup()` for
+  tests that consume a pre-committed snapshot, and `SnapshotGeneratorSupport` (calling
+  `SnapshotFixture.pack()` / `copyDirectory()` / `deleteRecursively()`) for the
+  `SnapshotGenerator*Test` classes that produce one. Reuse them instead of
+  re-implementing zip/copy/delete logic in a new version's generator test.
 - `GoldenFileAssert` (`backend/src/test/java/io/zell/zdb/GoldenFileAssert.java`)
   compares rendered output against a committed file under
   `backend/src/test/resources/golden/<version>/` and throws with a unified diff on

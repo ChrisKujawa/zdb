@@ -12,10 +12,9 @@ import io.camunda.zeebe.journal.file.DescriptorMetadataDecoder;
 import io.camunda.zeebe.journal.file.MessageHeaderDecoder;
 import io.camunda.zeebe.journal.file.SegmentDescriptorDecoder;
 import io.camunda.zeebe.journal.util.ChecksumGenerator;
+import java.nio.ByteBuffer;
 import org.agrona.DirectBuffer;
 import org.agrona.concurrent.UnsafeBuffer;
-
-import java.nio.ByteBuffer;
 
 final class SegmentDescriptorReader {
   private final DescriptorMetadataDecoder metadataDecoder = new DescriptorMetadataDecoder();
@@ -47,8 +46,10 @@ final class SegmentDescriptorReader {
           directBuffer.getBytes(0, bytes);
 
           boolean allZero = true;
-          // check whether the descriptor is all zero than it is likely that the rest is zero as well
-          // this is used to differentiate an empty created segment between a corrupted or different version
+          // check whether the descriptor is all zero than it is likely that the rest is zero as
+          // well
+          // this is used to differentiate an empty created segment between a corrupted or different
+          // version
           for (int i = 0; i < SegmentDescriptor.getEncodingLength(); i++) {
             if (bytes[i] > 0) {
               allZero = false;

@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.zell.zdb.state
+package io.zell.zdb.state;
 
-/**
- * Interface which can be used to visit key-value pairs combined as elements (encoded in JSON).
- */
-interface JsonElementVisitor {
-    fun visit(jsonElement: String)
+/** Interface which can be used to visit key-value pairs combined as elements (encoded in JSON). */
+public interface JsonElementVisitor {
+  void visit(String jsonElement);
 }

@@ -65,7 +65,7 @@ git add backend/src/test/resources/zeebe-states/v8.8.zip && git commit -m "test:
 
 ## Build from source
 
-ZDB is a multi-module maven project. Partly written in Kotlin. To build all components,
+ZDB is a multi-module Java 21+ Maven project. To build all components,
 run the command: `mvn clean install -DskipTests` in the root folder.
 
 The resulting ZDB cli can be found in the folder `cli/target`, i.e.

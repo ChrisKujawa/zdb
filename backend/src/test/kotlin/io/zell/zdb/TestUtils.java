@@ -129,9 +129,9 @@ public final class TestUtils {
    * <p>The container will be started with the current user (see {@link #getRunAsUser()}) in order
    * to access the data and delete it later.
    *
-   * <p>This method is for Zeebe versions 8.5 through 8.7 (inclusive). Unlike
-   * {@link #createZeebeContainerBefore85}, it does not override exposed ports, as newer versions of
-   * the zeebe-testcontainers library already handle port exposure correctly.
+   * <p>This method is for Zeebe versions 8.5 through 8.7 (inclusive). Unlike {@link
+   * #createZeebeContainerBefore85}, it does not override exposed ports, as newer versions of the
+   * zeebe-testcontainers library already handle port exposure correctly.
    *
    * @param dockerImageName the docker image name of the Zeebe version to use
    * @param tempDir the temporary directory to mount to /usr/local/zeebe/data

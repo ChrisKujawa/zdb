@@ -63,8 +63,7 @@ class LargeLogSnapshotGeneratorTest {
           .endEvent()
           .done();
 
-  private static final ZeebeContentCreator zeebeContentCreator =
-      new ZeebeContentCreator(PROCESS);
+  private static final ZeebeContentCreator zeebeContentCreator = new ZeebeContentCreator(PROCESS);
   private static ZeebeContainer zeebeContainer;
 
   static {
@@ -97,14 +96,13 @@ class LargeLogSnapshotGeneratorTest {
     final var runtimePath = ZeebePaths.Companion.getRuntimePath(SNAPSHOT_TARGET.toFile(), "1");
     final var incidentKeys = new ArrayList<Long>();
     new IncidentState(runtimePath)
-        .listIncidents(
-            json -> {
-              try {
-                incidentKeys.add(OBJECT_MAPPER.readTree(json).get("key").asLong());
-              } catch (Exception e) {
-                throw new RuntimeException(e);
-              }
-            });
+        .listIncidents(json -> {
+          try {
+            incidentKeys.add(OBJECT_MAPPER.readTree(json).get("key").asLong());
+          } catch (Exception e) {
+            throw new RuntimeException(e);
+          }
+        });
     Assertions.assertThat(incidentKeys)
         .as("expected exactly one incident in the large-log snapshot")
         .hasSize(1);

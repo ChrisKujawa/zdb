@@ -62,8 +62,8 @@
         <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
         <maven.compiler.release>21</maven.compiler.release>
         <plugin.version.checkstyle>3.6.0</plugin.version.checkstyle>
-        <plugin.version.fmt>2.29</plugin.version.fmt>
         <plugin.version.license>5.1.2</plugin.version.license>
+        <plugin.version.spotless>3.12.0</plugin.version.spotless>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.organization>zelldon-github</sonar.organization>
@@ -174,37 +174,6 @@
 
         <plugins>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <version>${maven-compiler-plugin.version}</version>
-                <configuration>
-                    <release>${maven.compiler.release}</release>
-                </configuration>
-            </plugin>
-
-            <plugin>
-                <groupId>com.google.cloud.tools</groupId>
-                <artifactId>jib-maven-plugin</artifactId>
-                <version>${version.jib}</version>
-                <executions>
-                    <execution>
-                        <phase>deploy</phase>
-                        <goals>
-                            <goal>build</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <to>
-                        <image>ghcr.io/chriskujawa/zdb</image>
-                        <tags>${project.version}</tags>
-                    </to>
-                    <container>
-                        <mainClass>io.zell.zdb.ZeebeDebugger</mainClass>
-                    </container>
-                </configuration>
-            </plugin>
-            <plugin>
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>
                 <version>${plugin.version.license}</version>
@@ -244,6 +213,59 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${plugin.version.spotless}</version>
+                <configuration>
+                    <java>
+                        <includes>
+                            <include>src/**/*.java</include>
+                        </includes>
+                        <googleJavaFormat/>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotless-apply</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>apply</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven-compiler-plugin.version}</version>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                </configuration>
+            </plugin>
+
+            <plugin>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+                <version>${version.jib}</version>
+                <executions>
+                    <execution>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>build</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <to>
+                        <image>ghcr.io/chriskujawa/zdb</image>
+                        <tags>${project.version}</tags>
+                    </to>
+                    <container>
+                        <mainClass>io.zell.zdb.ZeebeDebugger</mainClass>
+                    </container>
+                </configuration>
             </plugin>
         </plugins>
     </build>

@@ -69,6 +69,6 @@ class LargeLogSnapshotTest {
   }
 
   private static Path logPath() {
-    return ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+    return ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
   }
 }

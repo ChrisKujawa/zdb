@@ -54,8 +54,7 @@ final class MigrationEdgeCaseTest {
   @Test
   void shouldPropagateVisitorExceptionsWithoutWrappingInInstanceState() {
     // given
-    final var runtimePath =
-        ZeebePaths.Companion.getRuntimePath(fixture.snapshotDir().toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(fixture.snapshotDir().toFile(), "1");
     final var instanceState = new InstanceState(runtimePath);
 
     // when / then

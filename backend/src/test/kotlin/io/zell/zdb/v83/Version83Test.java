@@ -164,13 +164,13 @@ class Version83Test {
             .filter(ApplicationRecord.class::isInstance)
             .map(ApplicationRecord.class::cast)
             .flatMap(applicationRecord -> applicationRecord.getEntries().stream())
-            .filter(record -> record.getRejectionType() != RejectionType.NULL_VAL)
+            .filter(record -> record.rejectionType() != RejectionType.NULL_VAL)
             .findFirst();
 
     // then
     assertThat(rejection).isPresent();
-    assertThat(rejection.get().getRejectionType()).isEqualTo(RejectionType.NOT_FOUND);
-    assertThat(rejection.get().getRejectionReason())
+    assertThat(rejection.get().rejectionType()).isEqualTo(RejectionType.NOT_FOUND);
+    assertThat(rejection.get().rejectionReason())
         .isEqualTo(
             "Expected to find process definition with process ID 'nonExisting', but none found");
   }
@@ -199,7 +199,7 @@ class Version83Test {
             .filter(ApplicationRecord.class::isInstance)
             .map(ApplicationRecord.class::cast)
             .flatMap(applicationRecord -> applicationRecord.getEntries().stream())
-            .filter(record -> record.getRejectionType() != RejectionType.NULL_VAL)
+            .filter(record -> record.rejectionType() != RejectionType.NULL_VAL)
             .findFirst();
 
     // then
@@ -237,11 +237,10 @@ class Version83Test {
             .filter(ApplicationRecord.class::isInstance)
             .map(ApplicationRecord.class::cast)
             .flatMap(applicationRecord -> applicationRecord.getEntries().stream())
-            .filter(record -> record.getValueType() == ValueType.PROCESS_INSTANCE)
-            .filter(record -> record.getIntent() == ProcessInstanceIntent.ELEMENT_ACTIVATED)
-            .filter(record -> record.getPiRelatedValue() != null)
-            .filter(record ->
-                record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
+            .filter(record -> record.valueType() == ValueType.PROCESS_INSTANCE)
+            .filter(record -> record.intent() == ProcessInstanceIntent.ELEMENT_ACTIVATED)
+            .filter(record -> record.piRelatedValue() != null)
+            .filter(record -> record.piRelatedValue().bpmnElementType() == BpmnElementType.PROCESS)
             .findFirst();
 
     // then
@@ -650,7 +649,7 @@ class Version83Test {
         .filteredOn(ApplicationRecord.class::isInstance)
         .asInstanceOf(InstanceOfAssertFactories.list(ApplicationRecord.class))
         .flatExtracting(ApplicationRecord::getEntries)
-        .extracting(Record::getPosition)
+        .extracting(Record::position)
         .doesNotHaveDuplicates();
   }
 
@@ -664,7 +663,7 @@ class Version83Test {
 
     // then
     assertThat(record).isNotNull();
-    assertThat(record.getPosition()).isEqualTo(1);
+    assertThat(record.position()).isEqualTo(1);
   }
 
   @Test
@@ -711,7 +710,7 @@ class Version83Test {
         .asInstanceOf(InstanceOfAssertFactories.type(ApplicationRecord.class))
         .extracting(ApplicationRecord::getEntries)
         .asInstanceOf(InstanceOfAssertFactories.list(Record.class))
-        .extracting(Record::getPosition)
+        .extracting(Record::position)
         .doesNotHaveDuplicates();
   }
 

@@ -203,13 +203,13 @@ class Version85Test {
             .filter(ApplicationRecord.class::isInstance)
             .map(ApplicationRecord.class::cast)
             .flatMap(applicationRecord -> applicationRecord.getEntries().stream())
-            .filter(record -> record.component8() != RejectionType.NULL_VAL)
+            .filter(record -> record.rejectionType() != RejectionType.NULL_VAL)
             .findFirst();
 
     // then
     assertThat(rejection).isPresent();
-    assertThat(rejection.get().component8()).isEqualTo(RejectionType.NOT_FOUND);
-    assertThat(rejection.get().component9())
+    assertThat(rejection.get().rejectionType()).isEqualTo(RejectionType.NOT_FOUND);
+    assertThat(rejection.get().rejectionReason())
         .isEqualTo(
             "Expected to find process definition with process ID 'nonExisting', but none found");
   }
@@ -239,13 +239,13 @@ class Version85Test {
             .filter(ApplicationRecord.class::isInstance)
             .map(ApplicationRecord.class::cast)
             .flatMap(applicationRecord -> applicationRecord.getEntries().stream())
-            .filter(record -> !record.component8().equals(RejectionType.NULL_VAL.name()))
+            .filter(record -> !record.rejectionType().equals(RejectionType.NULL_VAL.name()))
             .findFirst();
 
     // then
     assertThat(rejection).isPresent();
-    assertThat(rejection.get().component8()).isEqualTo(RejectionType.NOT_FOUND);
-    assertThat(rejection.get().component9())
+    assertThat(rejection.get().rejectionType()).isEqualTo(RejectionType.NOT_FOUND);
+    assertThat(rejection.get().rejectionReason())
         .isEqualTo(
             "Expected to find process definition with process ID 'nonExisting', but none found");
     final var recordJson = rejection.get().toString().replaceFirst(TIMESTAMP_REGEX, "");
@@ -296,11 +296,10 @@ class Version85Test {
             .filter(ApplicationRecord.class::isInstance)
             .map(ApplicationRecord.class::cast)
             .flatMap(applicationRecord -> applicationRecord.getEntries().stream())
-            .filter(record -> record.component6() == ValueType.PROCESS_INSTANCE)
-            .filter(record -> record.component7() == ProcessInstanceIntent.ELEMENT_ACTIVATED)
-            .filter(record -> record.getPiRelatedValue() != null)
-            .filter(record ->
-                record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
+            .filter(record -> record.valueType() == ValueType.PROCESS_INSTANCE)
+            .filter(record -> record.intent() == ProcessInstanceIntent.ELEMENT_ACTIVATED)
+            .filter(record -> record.piRelatedValue() != null)
+            .filter(record -> record.piRelatedValue().bpmnElementType() == BpmnElementType.PROCESS)
             .findFirst();
 
     // then
@@ -586,7 +585,7 @@ class Version85Test {
         .filteredOn(ApplicationRecord.class::isInstance)
         .asInstanceOf(InstanceOfAssertFactories.list(ApplicationRecord.class))
         .flatExtracting(ApplicationRecord::getEntries)
-        .extracting(Record::getPosition)
+        .extracting(Record::position)
         .doesNotHaveDuplicates();
   }
 
@@ -600,7 +599,7 @@ class Version85Test {
 
     // then
     assertThat(record).isNotNull();
-    assertThat(record.getPosition()).isEqualTo(1);
+    assertThat(record.position()).isEqualTo(1);
   }
 
   @Test
@@ -647,7 +646,7 @@ class Version85Test {
         .asInstanceOf(InstanceOfAssertFactories.type(ApplicationRecord.class))
         .extracting(ApplicationRecord::getEntries)
         .asInstanceOf(InstanceOfAssertFactories.list(Record.class))
-        .extracting(Record::getPosition)
+        .extracting(Record::position)
         .doesNotHaveDuplicates();
   }
 

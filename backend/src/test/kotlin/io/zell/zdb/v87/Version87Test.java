@@ -146,8 +146,7 @@ public class Version87Test {
   @Test
   public void shouldThrowWhenReadStatusFromNonExistingLog() {
     // given
-    final var missingLogPath =
-        ZeebePaths.Companion.getLogPath(new File("/tmp/doesntExist"), PARTITION);
+    final var missingLogPath = ZeebePaths.getLogPath(new File("/tmp/doesntExist"), PARTITION);
 
     // when / then
     assertThatThrownBy(() -> new LogStatus(missingLogPath))
@@ -953,11 +952,11 @@ public class Version87Test {
   }
 
   private static Path runtimePath() {
-    return ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
+    return ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION);
   }
 
   private static Path logPath() {
-    return ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+    return ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
   }
 
   private static long maxApplicationPosition(final List<PersistedRecord> records) {

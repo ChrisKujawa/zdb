@@ -15,11 +15,14 @@
  */
 package io.zell.zdb;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.camunda.zeebe.db.impl.ZeebeDbConstants;
 import io.camunda.zeebe.protocol.ZbColumnFamilies;
 import io.camunda.zeebe.test.util.MsgPackUtil;
+import io.zell.zdb.log.LogFactory;
+import io.zell.zdb.log.LogStatusDetails;
 import io.zell.zdb.state.instance.InstanceState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -47,6 +50,30 @@ final class MigrationEdgeCaseTest {
     if (fixture != null) {
       fixture.cleanup();
     }
+  }
+
+  @Test
+  void shouldOmitDefaultSentinelsInLogStatusDetails() {
+    // given
+    final var emptyDetails = new LogStatusDetails();
+
+    final var raftOnlyDetails = new LogStatusDetails();
+    raftOnlyDetails.setLowestIndex(1);
+    raftOnlyDetails.setHighestIndex(3);
+    raftOnlyDetails.setHighestTerm(2);
+
+    // when / then
+    assertThat(emptyDetails.toString()).isEqualTo("{}");
+    assertThat(raftOnlyDetails.toString())
+        .isEqualTo("{\"lowestIndex\":1,\"highestIndex\":3,\"highestTerm\":2}");
+  }
+
+  @Test
+  void shouldThrowIllegalArgumentExceptionWhenLogPathHasNoFileName() {
+    // when / then
+    assertThatThrownBy(() -> LogFactory.newReader(Path.of("/")))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Expected to extract partition as integer from path, but path was '/'.");
   }
 
   @Test

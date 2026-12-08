@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import io.camunda.zeebe.db.impl.ZeebeDbConstants;
 import io.camunda.zeebe.protocol.ZbColumnFamilies;
 import io.camunda.zeebe.test.util.MsgPackUtil;
+import io.zell.zdb.log.LogContentReader;
 import io.zell.zdb.log.LogFactory;
 import io.zell.zdb.log.LogStatusDetails;
 import io.zell.zdb.state.incident.IncidentDetails;
@@ -30,6 +31,7 @@ import io.zell.zdb.state.instance.InstanceState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.NoSuchElementException;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -76,6 +78,27 @@ final class MigrationEdgeCaseTest {
     assertThatThrownBy(() -> LogFactory.newReader(Path.of("/")))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("Expected to extract partition as integer from path, but path was '/'.");
+  }
+
+  @Test
+  void shouldThrowNoSuchElementExceptionWhenCallingNextWithoutHasNext() {
+    // given
+    final var logPath = ZeebePaths.getLogPath(fixture.snapshotDir().toFile(), "1");
+    final var uninitializedReader = new LogContentReader(logPath);
+
+    final var filteredEmptyReader = new LogContentReader(logPath);
+    filteredEmptyReader.filterForProcessInstance(0xCAFE);
+    assertThat(filteredEmptyReader.hasNext()).isFalse();
+
+    final var drainedReader = new LogContentReader(logPath);
+    while (drainedReader.hasNext()) {
+      drainedReader.next();
+    }
+
+    // when / then
+    assertThatThrownBy(uninitializedReader::next).isInstanceOf(NoSuchElementException.class);
+    assertThatThrownBy(filteredEmptyReader::next).isInstanceOf(NoSuchElementException.class);
+    assertThatThrownBy(drainedReader::next).isInstanceOf(NoSuchElementException.class);
   }
 
   @Test

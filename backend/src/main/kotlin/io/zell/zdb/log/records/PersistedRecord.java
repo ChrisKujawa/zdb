@@ -13,13 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.zell.zdb.log.records
+package io.zell.zdb.log.records;
 
-import io.camunda.zeebe.protocol.record.value.BpmnElementType
-import kotlinx.serialization.Serializable
+public interface PersistedRecord {
+  long index();
 
-@Serializable
-data class ProcessInstanceRelatedValue(
-    val processInstanceKey: Long? = null,
-    val bpmnElementType: BpmnElementType? = null,
-    val processDefinitionKey: Long? = null)
+  long term();
+
+  String toString();
+
+  String asColumnString();
+}

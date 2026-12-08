@@ -55,7 +55,7 @@ public final class ProcessOutput {
         new InstanceState(partitionPath)
             .listProcessInstances(
                 processInstanceRecordDetails ->
-                    processInstanceRecordDetails.getProcessDefinitionKey() == processKey,
+                    processInstanceRecordDetails.processDefinitionKey() == processKey,
                 (key, valueJson) -> item.accept(valueJson)));
   }
 
@@ -66,7 +66,7 @@ public final class ProcessOutput {
             new InstanceState(partitionPath)
                 .listProcessInstances(
                     processInstanceRecordDetails ->
-                        processInstanceRecordDetails.getProcessDefinitionKey() == processKey,
+                        processInstanceRecordDetails.processDefinitionKey() == processKey,
                     (key, valueJson) -> printer.accept(valueJson)));
   }
 }

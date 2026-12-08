@@ -62,10 +62,10 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Migrated from Testcontainers-backed v8.3 tests to a deterministic snapshot fixture at
- * {@code zeebe-states/v8.3.zip}. Coverage stays focused on log traversal, search/filter behavior,
- * state readers, rejection handling, and v8.3-specific element-instance assertions while avoiding
- * Docker in the regular test suite.
+ * Migrated from Testcontainers-backed v8.3 tests to a deterministic snapshot fixture at {@code
+ * zeebe-states/v8.3.zip}. Coverage stays focused on log traversal, search/filter behavior, state
+ * readers, rejection handling, and v8.3-specific element-instance assertions while avoiding Docker
+ * in the regular test suite.
  */
 class Version83Test {
 
@@ -204,7 +204,8 @@ class Version83Test {
 
     // then
     assertThat(rejection).isPresent();
-    final var actualJson = OBJECT_MAPPER.readTree(rejection.get().toString().replaceFirst(TIMESTAMP_REGEX, ""));
+    final var actualJson =
+        OBJECT_MAPPER.readTree(rejection.get().toString().replaceFirst(TIMESTAMP_REGEX, ""));
     assertThat(actualJson).isEqualTo(expectedJson);
   }
 
@@ -239,14 +240,14 @@ class Version83Test {
             .filter(record -> record.getValueType() == ValueType.PROCESS_INSTANCE)
             .filter(record -> record.getIntent() == ProcessInstanceIntent.ELEMENT_ACTIVATED)
             .filter(record -> record.getPiRelatedValue() != null)
-            .filter(
-                record ->
-                    record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
+            .filter(record ->
+                record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
             .findFirst();
 
     // then
     assertThat(piActivated).isPresent();
-    final var actualJson = OBJECT_MAPPER.readTree(piActivated.get().toString().replaceFirst(TIMESTAMP_REGEX, ""));
+    final var actualJson =
+        OBJECT_MAPPER.readTree(piActivated.get().toString().replaceFirst(TIMESTAMP_REGEX, ""));
     assertThat(actualJson).isEqualTo(expectedJson);
   }
 
@@ -265,9 +266,11 @@ class Version83Test {
     assertThat(records.stream().filter(RaftRecord.class::isInstance).count()).isZero();
     assertThat(records.stream().filter(ApplicationRecord.class::isInstance).count()).isEqualTo(11);
 
-    final var maxIndex = records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
+    final var maxIndex =
+        records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
     assertThat(maxIndex).isEqualTo(15);
-    final var minIndex = records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
+    final var minIndex =
+        records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
     assertThat(minIndex).isEqualTo(5);
 
     final var maxPosition =
@@ -331,9 +334,11 @@ class Version83Test {
     assertThat(records.stream().filter(RaftRecord.class::isInstance).count()).isZero();
     assertThat(records.stream().filter(ApplicationRecord.class::isInstance).count()).isOne();
 
-    final var maxIndex = records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
+    final var maxIndex =
+        records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
     assertThat(maxIndex).isEqualTo(15);
-    final var minIndex = records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
+    final var minIndex =
+        records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
     assertThat(minIndex).isEqualTo(15);
 
     final var maxPosition =
@@ -369,9 +374,11 @@ class Version83Test {
     assertThat(records.stream().filter(RaftRecord.class::isInstance).count()).isOne();
     assertThat(records.stream().filter(ApplicationRecord.class::isInstance).count()).isEqualTo(4);
 
-    final var maxIndex = records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
+    final var maxIndex =
+        records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
     assertThat(maxIndex).isEqualTo(5);
-    final var minIndex = records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
+    final var minIndex =
+        records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
     assertThat(minIndex).isEqualTo(1);
 
     final var maxPosition =
@@ -405,9 +412,11 @@ class Version83Test {
     // then
     assertThat(records).hasSize(1);
     assertThat(records.stream().filter(RaftRecord.class::isInstance).count()).isOne();
-    final var maxIndex = records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
+    final var maxIndex =
+        records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
     assertThat(maxIndex).isEqualTo(1);
-    final var minIndex = records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
+    final var minIndex =
+        records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
     assertThat(minIndex).isEqualTo(1);
   }
 
@@ -469,8 +478,14 @@ class Version83Test {
     assertThat(outputStream.toString())
         .startsWith(
             "Index Term Position SourceRecordPosition Timestamp Key RecordType ValueType Intent ProcessInstanceKey BPMNElementType")
-        .contains((metadata.processInstanceKey() + 1) + " EVENT VARIABLE CREATED " + metadata.processInstanceKey())
-        .contains("EVENT PROCESS_INSTANCE ELEMENT_ACTIVATING " + metadata.processInstanceKey() + " START_EVENT");
+        .contains(
+            (metadata.processInstanceKey() + 1)
+                + " EVENT VARIABLE CREATED "
+                + metadata.processInstanceKey())
+        .contains(
+            "EVENT PROCESS_INSTANCE ELEMENT_ACTIVATING "
+                + metadata.processInstanceKey()
+                + " START_EVENT");
   }
 
   @Test
@@ -489,9 +504,11 @@ class Version83Test {
     assertThat(records.stream().filter(RaftRecord.class::isInstance).count()).isZero();
     assertThat(records.stream().filter(ApplicationRecord.class::isInstance).count()).isEqualTo(2);
 
-    final var maxIndex = records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
+    final var maxIndex =
+        records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
     assertThat(maxIndex).isEqualTo(5);
-    final var minIndex = records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
+    final var minIndex =
+        records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
     assertThat(minIndex).isEqualTo(4);
 
     final var maxPosition =
@@ -527,9 +544,11 @@ class Version83Test {
     assertThat(records.stream().filter(RaftRecord.class::isInstance).count()).isZero();
     assertThat(records.stream().filter(ApplicationRecord.class::isInstance).count()).isOne();
 
-    final var maxIndex = records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
+    final var maxIndex =
+        records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
     assertThat(maxIndex).isEqualTo(5);
-    final var minIndex = records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
+    final var minIndex =
+        records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
     assertThat(minIndex).isEqualTo(5);
 
     final var maxPosition =
@@ -581,9 +600,11 @@ class Version83Test {
     assertThat(records.stream().filter(RaftRecord.class::isInstance).count()).isZero();
     assertThat(records.stream().filter(ApplicationRecord.class::isInstance).count()).isOne();
 
-    final var maxIndex = records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
+    final var maxIndex =
+        records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
     assertThat(maxIndex).isEqualTo(5);
-    final var minIndex = records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
+    final var minIndex =
+        records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
     assertThat(minIndex).isEqualTo(5);
 
     final var maxPosition =
@@ -735,22 +756,24 @@ class Version83Test {
     final var incidentMap = new HashMap<String, String>();
 
     // when
-    reader.visitDBWithJsonValues(
-        (cf, k, v) -> {
-          if (cf.equals(ZbColumnFamilies.INCIDENTS.name())) {
-            incidentMap.put(new String(k), v);
-          }
-        });
+    reader.visitDBWithJsonValues((cf, k, v) -> {
+      if (cf.equals(ZbColumnFamilies.INCIDENTS.name())) {
+        incidentMap.put(new String(k), v);
+      }
+    });
 
     // then
     assertThat(incidentMap).hasSize(1);
-    final var incident = OBJECT_MAPPER.readTree(incidentMap.values().iterator().next()).get("incidentRecord");
-    assertThat(incident.get("errorType").asText()).isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
+    final var incident =
+        OBJECT_MAPPER.readTree(incidentMap.values().iterator().next()).get("incidentRecord");
+    assertThat(incident.get("errorType").asText())
+        .isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
     assertThat(incident.get("errorMessage").asText())
         .isEqualTo("Expected result of the expression 'foo' to be 'NUMBER', but was 'NULL'.");
     assertThat(incident.get("bpmnProcessId").asText()).isEqualTo("process");
     assertThat(incident.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
-    assertThat(incident.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
+    assertThat(incident.get("processInstanceKey").asLong())
+        .isEqualTo(metadata.processInstanceKey());
     assertThat(incident.get("elementId").asText()).isEqualTo("incidentTask");
     assertThat(incident.get("elementInstanceKey").asLong()).isEqualTo(incidentElementInstanceKey());
     assertThat(incident.get("variableScopeKey").asLong()).isEqualTo(incidentElementInstanceKey());
@@ -764,12 +787,11 @@ class Version83Test {
     final var processes = new HashMap<Long, String>();
 
     // when
-    processState.listProcesses(
-        (key, valueJson) ->
-            processes.put(
-                new UnsafeBuffer(key)
-                    .getLong(key.length - Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
-                valueJson));
+    processState.listProcesses((key, valueJson) ->
+        processes.put(
+            new UnsafeBuffer(key)
+                .getLong(key.length - Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
+            valueJson));
 
     // then
     assertThat(processes)
@@ -794,7 +816,8 @@ class Version83Test {
     assertThat(jsonNode.get("resourceName").asText()).isEqualTo("process.bpmn");
     assertThat(jsonNode.get("version").asInt()).isEqualTo(1);
     final var resource =
-        new String(Base64.getDecoder().decode(jsonNode.get("resource").asText()), StandardCharsets.UTF_8);
+        new String(
+            Base64.getDecoder().decode(jsonNode.get("resource").asText()), StandardCharsets.UTF_8);
     assertThat(resource)
         .contains("<process id=\"process\" isExecutable=\"true\">")
         .contains("<serviceTask id=\"task\"")
@@ -901,7 +924,8 @@ class Version83Test {
     assertThat(incidentElement).isNotNull();
     assertThat(incidentElement.get("elementRecord").get("state").asText())
         .isEqualTo(ProcessInstanceIntent.ELEMENT_ACTIVATING.toString());
-    final var incidentProcessInstanceRecord = incidentElement.get("elementRecord").get("processInstanceRecord");
+    final var incidentProcessInstanceRecord =
+        incidentElement.get("elementRecord").get("processInstanceRecord");
     assertThat(incidentProcessInstanceRecord.get("elementId").asText()).isEqualTo("incidentTask");
     assertThat(incidentProcessInstanceRecord.get("bpmnElementType").asText())
         .isEqualTo(BpmnElementType.SERVICE_TASK.name());
@@ -915,7 +939,8 @@ class Version83Test {
     assertThat(taskElement).isNotNull();
     assertThat(taskElement.get("elementRecord").get("state").asText())
         .isEqualTo(ProcessInstanceIntent.ELEMENT_ACTIVATED.toString());
-    final var taskProcessInstanceRecord = taskElement.get("elementRecord").get("processInstanceRecord");
+    final var taskProcessInstanceRecord =
+        taskElement.get("elementRecord").get("processInstanceRecord");
     assertThat(taskProcessInstanceRecord.get("elementId").asText()).isEqualTo("task");
     assertThat(taskProcessInstanceRecord.get("bpmnElementType").asText())
         .isEqualTo(BpmnElementType.SERVICE_TASK.name());
@@ -946,7 +971,8 @@ class Version83Test {
 
     // when
     instanceState.listProcessInstances(
-        processInstanceRecordDetails -> processInstanceRecordDetails.getBpmnProcessId().equals("process"),
+        processInstanceRecordDetails ->
+            processInstanceRecordDetails.getBpmnProcessId().equals("process"),
         (key, valueJson) ->
             processes.put(
                 new UnsafeBuffer(key).getLong(Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
@@ -969,12 +995,14 @@ class Version83Test {
     final var incident = OBJECT_MAPPER.readTree(incidentAsJson).get("incidentRecord");
     assertThat(incident.get("bpmnProcessId").asText()).isEqualTo("process");
     assertThat(incident.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
-    assertThat(incident.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
+    assertThat(incident.get("processInstanceKey").asLong())
+        .isEqualTo(metadata.processInstanceKey());
     assertThat(incident.get("elementInstanceKey").asLong()).isEqualTo(incidentElementInstanceKey());
     assertThat(incident.get("elementId").asText()).isEqualTo("incidentTask");
     assertThat(incident.get("errorMessage").asText())
         .isEqualTo("Expected result of the expression 'foo' to be 'NUMBER', but was 'NULL'.");
-    assertThat(incident.get("errorType").asText()).isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
+    assertThat(incident.get("errorType").asText())
+        .isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
     assertThat(incident.get("variableScopeKey").asLong()).isEqualTo(incidentElementInstanceKey());
     assertThat(incident.get("jobKey").asLong()).isEqualTo(-1);
   }
@@ -998,13 +1026,15 @@ class Version83Test {
         .isEqualTo(metadata.firstProcessKey());
     assertThat(incidentRecord.get("processInstanceKey").asLong())
         .isEqualTo(metadata.processInstanceKey());
-    assertThat(incidentRecord.get("elementInstanceKey").asLong()).isEqualTo(incidentElementInstanceKey());
+    assertThat(incidentRecord.get("elementInstanceKey").asLong())
+        .isEqualTo(incidentElementInstanceKey());
     assertThat(incidentRecord.get("elementId").asText()).isEqualTo("incidentTask");
     assertThat(incidentRecord.get("errorMessage").asText())
         .isEqualTo("Expected result of the expression 'foo' to be 'NUMBER', but was 'NULL'.");
     assertThat(incidentRecord.get("errorType").asText())
         .isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
-    assertThat(incidentRecord.get("variableScopeKey").asLong()).isEqualTo(incidentElementInstanceKey());
+    assertThat(incidentRecord.get("variableScopeKey").asLong())
+        .isEqualTo(incidentElementInstanceKey());
     assertThat(incidentRecord.get("jobKey").asLong()).isEqualTo(-1);
   }
 
@@ -1013,9 +1043,11 @@ class Version83Test {
     assertThat(records.stream().filter(RaftRecord.class::isInstance).count()).isOne();
     assertThat(records.stream().filter(ApplicationRecord.class::isInstance).count()).isEqualTo(14);
 
-    final var maxIndex = records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
+    final var maxIndex =
+        records.stream().map(PersistedRecord::index).max(Long::compareTo).orElseThrow();
     assertThat(maxIndex).isEqualTo(15);
-    final var minIndex = records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
+    final var minIndex =
+        records.stream().map(PersistedRecord::index).min(Long::compareTo).orElseThrow();
     assertThat(minIndex).isEqualTo(1);
 
     final var maxPosition =

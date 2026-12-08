@@ -238,7 +238,7 @@
                 <executions>
                     <execution>
                         <id>add-license</id>
-                        <phase>compile</phase>
+                        <phase>validate</phase>
                         <goals>
                             <goal>format</goal>
                         </goals>

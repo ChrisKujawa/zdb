@@ -15,6 +15,7 @@
  */
 package io.zell.zdb.raft;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.atomix.raft.cluster.RaftMember;
 import io.atomix.raft.storage.system.Configuration;
@@ -41,9 +42,10 @@ public class RaftStatus {
   }
 
   public String detailsAsJson() {
+    var details = details();
     try {
-      return OBJECT_MAPPER.writeValueAsString(details());
-    } catch (Exception e) {
+      return OBJECT_MAPPER.writeValueAsString(details);
+    } catch (JsonProcessingException e) {
       throw new RuntimeException("Failed to serialize RaftStatusDetails to JSON", e);
     }
   }

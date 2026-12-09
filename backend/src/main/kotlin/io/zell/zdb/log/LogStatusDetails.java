@@ -16,7 +16,9 @@
 package io.zell.zdb.log;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
 import java.io.StringWriter;
+import java.io.UncheckedIOException;
 
 public class LogStatusDetails {
 
@@ -89,8 +91,8 @@ public class LogStatusDetails {
         gen.writeNumberField("highestTerm", highestTerm);
       }
       gen.writeEndObject();
-    } catch (Exception e) {
-      throw new RuntimeException("Failed to serialize LogStatusDetails to JSON", e);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Failed to serialize LogStatusDetails to JSON", e);
     }
     return sw.toString();
   }

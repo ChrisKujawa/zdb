@@ -21,7 +21,9 @@ import io.camunda.zeebe.protocol.record.RecordType;
 import io.camunda.zeebe.protocol.record.RejectionType;
 import io.camunda.zeebe.protocol.record.ValueType;
 import io.camunda.zeebe.protocol.record.intent.Intent;
+import java.io.IOException;
 import java.io.StringWriter;
+import java.io.UncheckedIOException;
 
 public record Record(
     long position,
@@ -56,31 +58,51 @@ public record Record(
       gen.writeStringField("recordType", recordType.name());
       gen.writeStringField("valueType", valueType.name());
       gen.writeStringField("intent", intent.name());
-      if (rejectionType != null && rejectionType != RejectionType.NULL_VAL) {
-        gen.writeStringField("rejectionType", rejectionType.name());
+      if (rejectionType != RejectionType.NULL_VAL) {
+        if (rejectionType == null) {
+          gen.writeNullField("rejectionType");
+        } else {
+          gen.writeStringField("rejectionType", rejectionType.name());
+        }
       }
-      if (rejectionReason != null && !rejectionReason.isEmpty()) {
-        gen.writeStringField("rejectionReason", rejectionReason);
+      if (!"".equals(rejectionReason)) {
+        if (rejectionReason == null) {
+          gen.writeNullField("rejectionReason");
+        } else {
+          gen.writeStringField("rejectionReason", rejectionReason);
+        }
       }
-      if (requestId != null && requestId != 0L) {
-        gen.writeNumberField("requestId", requestId);
+      if (!Long.valueOf(0L).equals(requestId)) {
+        if (requestId == null) {
+          gen.writeNullField("requestId");
+        } else {
+          gen.writeNumberField("requestId", requestId);
+        }
       }
       if (requestStreamId != 0) {
         gen.writeNumberField("requestStreamId", requestStreamId);
       }
       gen.writeNumberField("protocolVersion", protocolVersion);
       gen.writeStringField("brokerVersion", brokerVersion);
-      if (recordVersion != null && recordVersion != 0) {
-        gen.writeNumberField("recordVersion", recordVersion);
+      if (!Integer.valueOf(0).equals(recordVersion)) {
+        if (recordVersion == null) {
+          gen.writeNullField("recordVersion");
+        } else {
+          gen.writeNumberField("recordVersion", recordVersion);
+        }
       }
-      if (authData != null && !authData.isEmpty()) {
-        gen.writeStringField("authData", authData);
+      if (!"".equals(authData)) {
+        if (authData == null) {
+          gen.writeNullField("authData");
+        } else {
+          gen.writeStringField("authData", authData);
+        }
       }
       gen.writeFieldName("recordValue");
       gen.writeTree(recordValue);
       gen.writeEndObject();
-    } catch (Exception e) {
-      throw new RuntimeException("Failed to serialize Record to JSON", e);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Failed to serialize Record to JSON", e);
     }
     return sw.toString();
   }

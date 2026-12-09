@@ -24,6 +24,7 @@ import io.camunda.zeebe.protocol.record.intent.Intent;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.io.UncheckedIOException;
+import java.util.Objects;
 
 public record Record(
     long position,
@@ -43,6 +44,14 @@ public record Record(
     String authData,
     JsonNode recordValue,
     ProcessInstanceRelatedValue piRelatedValue) {
+
+  public Record {
+    Objects.requireNonNull(recordType, "recordType must not be null");
+    Objects.requireNonNull(valueType, "valueType must not be null");
+    Objects.requireNonNull(intent, "intent must not be null");
+    Objects.requireNonNull(brokerVersion, "brokerVersion must not be null");
+    Objects.requireNonNull(recordValue, "recordValue must not be null");
+  }
 
   private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 

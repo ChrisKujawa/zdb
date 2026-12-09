@@ -18,7 +18,9 @@ package io.zell.zdb.log;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.atomix.raft.storage.log.entry.SerializedApplicationEntry;
 import io.camunda.zeebe.logstreams.impl.log.LoggedEventImpl;
 import io.camunda.zeebe.protocol.impl.encoding.MsgPackConverter;
@@ -43,14 +45,18 @@ public class LogContentReader implements Iterator<PersistedRecord> {
   private static final int PROTOCOL_VERSION_83 = 4;
 
   private final ObjectMapper objectMapper =
-      new ObjectMapper()
-          .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-          .configure(DeserializationFeature.ACCEPT_FLOAT_AS_INT, false)
-          .configure(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS, true);
+      JsonMapper.builder()
+          .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+          .enable(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS)
+          .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+          .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
+          .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
+          .build();
   private final RaftLogReader reader;
   private Predicate<PersistedRecord> isInLimit = record -> true;
   private Predicate<ApplicationRecord> applicationRecordFilter = null;
   private PersistedRecord next;
+  private boolean limitReached;
 
   public LogContentReader(Path logPath) {
     this.reader = LogFactory.newReader(logPath);
@@ -58,14 +64,18 @@ public class LogContentReader implements Iterator<PersistedRecord> {
 
   @Override
   public boolean hasNext() {
-    if (!reader.hasNext()) {
-      next = null;
+    if (next != null) {
+      return true;
+    }
+
+    if (limitReached || !reader.hasNext()) {
       return false;
     }
 
     next = convertToPersistedRecord(reader.next());
     if (!isInLimit.test(next)) {
       next = null;
+      limitReached = true;
       return false;
     }
 
@@ -92,6 +102,7 @@ public class LogContentReader implements Iterator<PersistedRecord> {
     while (!foundNext && reader.hasNext()) {
       next = convertToPersistedRecord(reader.next());
       if (!isInLimit.test(next)) {
+        limitReached = true;
         break;
       }
 
@@ -104,8 +115,8 @@ public class LogContentReader implements Iterator<PersistedRecord> {
 
   @Override
   public PersistedRecord next() {
-    if (next == null) {
-      throw new NoSuchElementException("No current record available; call hasNext() first.");
+    if (next == null && !hasNext()) {
+      throw new NoSuchElementException();
     }
     var current = next;
     next = null;
@@ -212,19 +223,28 @@ public class LogContentReader implements Iterator<PersistedRecord> {
   }
 
   public void seekToPosition(long position) {
+    next = null;
+    limitReached = false;
     reader.seekToAsqn(position);
   }
 
   public void seekToIndex(long index) {
+    next = null;
+    limitReached = false;
     reader.seek(index);
   }
 
   public void limitToPosition(long toPosition) {
+    limitReached = false;
     isInLimit =
         record ->
             record instanceof RaftRecord
                 || (record instanceof ApplicationRecord appRecord
                     && appRecord.getLowestPosition() < toPosition);
+    if (next != null && !isInLimit.test(next)) {
+      next = null;
+      limitReached = true;
+    }
   }
 
   public void filterForProcessInstance(long instanceKey) {
@@ -236,6 +256,11 @@ public class LogContentReader implements Iterator<PersistedRecord> {
                 .filter(v -> v.processInstanceKey() != null)
                 .map(ProcessInstanceRelatedValue::processInstanceKey)
                 .anyMatch(key -> key == instanceKey);
+    if (next != null
+        && !(next instanceof ApplicationRecord appRecord
+            && applicationRecordFilter.test(appRecord))) {
+      next = null;
+    }
   }
 
   public void filterForRejections() {
@@ -244,5 +269,10 @@ public class LogContentReader implements Iterator<PersistedRecord> {
             record.getEntries().stream()
                 .map(Record::recordType)
                 .anyMatch(type -> type == RecordType.COMMAND_REJECTION);
+    if (next != null
+        && !(next instanceof ApplicationRecord appRecord
+            && applicationRecordFilter.test(appRecord))) {
+      next = null;
+    }
   }
 }

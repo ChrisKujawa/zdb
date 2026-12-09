@@ -146,23 +146,113 @@ final class MigrationEdgeCaseTest {
   }
 
   @Test
-  void shouldThrowNoSuchElementExceptionWhenCallingNextWithoutHasNext() {
+  void shouldRejectNullRequiredFieldsInRecordConstructor() {
+    // given
+    final var emptyObject = new ObjectMapper().createObjectNode();
+
+    // when / then
+    assertThatThrownBy(() ->
+            new Record(
+                1L,
+                -1L,
+                100L,
+                2L,
+                null,
+                ValueType.PROCESS_INSTANCE,
+                ProcessInstanceIntent.ELEMENT_ACTIVATING,
+                RejectionType.NULL_VAL,
+                "",
+                0L,
+                0,
+                4,
+                "8.8.0",
+                0,
+                "",
+                emptyObject,
+                null))
+        .isInstanceOf(NullPointerException.class)
+        .hasMessage("recordType must not be null");
+    assertThatThrownBy(() ->
+            new Record(
+                1L,
+                -1L,
+                100L,
+                2L,
+                RecordType.EVENT,
+                ValueType.PROCESS_INSTANCE,
+                ProcessInstanceIntent.ELEMENT_ACTIVATING,
+                RejectionType.NULL_VAL,
+                "",
+                0L,
+                0,
+                4,
+                null,
+                0,
+                "",
+                emptyObject,
+                null))
+        .isInstanceOf(NullPointerException.class)
+        .hasMessage("brokerVersion must not be null");
+    assertThatThrownBy(() ->
+            new Record(
+                1L,
+                -1L,
+                100L,
+                2L,
+                RecordType.EVENT,
+                ValueType.PROCESS_INSTANCE,
+                ProcessInstanceIntent.ELEMENT_ACTIVATING,
+                RejectionType.NULL_VAL,
+                "",
+                0L,
+                0,
+                4,
+                "8.8.0",
+                0,
+                "",
+                null,
+                null))
+        .isInstanceOf(NullPointerException.class)
+        .hasMessage("recordValue must not be null");
+  }
+
+  @Test
+  void shouldHonorIteratorContractInLogContentReader() {
     // given
     final var logPath = ZeebePaths.getLogPath(fixture.snapshotDir().toFile(), "1");
-    final var uninitializedReader = new LogContentReader(logPath);
+    final var expectedRecords = new LogContentReader(logPath).readAll().getRecords();
+    assertThat(expectedRecords).hasSizeGreaterThan(1);
 
+    // when / then: next() without a prior hasNext() returns the first record
+    final var directNextReader = new LogContentReader(logPath);
+    assertThat(directNextReader.next().index()).isEqualTo(expectedRecords.getFirst().index());
+
+    // when / then: repeated hasNext() calls are idempotent and do not drop records
+    final var repeatedHasNextReader = new LogContentReader(logPath);
+    assertThat(repeatedHasNextReader.hasNext()).isTrue();
+    assertThat(repeatedHasNextReader.hasNext()).isTrue();
+    assertThat(repeatedHasNextReader.next().index()).isEqualTo(expectedRecords.getFirst().index());
+    assertThat(repeatedHasNextReader.next().index()).isEqualTo(expectedRecords.get(1).index());
+
+    // when / then: limitToPosition stays sticky across repeated hasNext() calls
+    final var limitedReader = new LogContentReader(logPath);
+    limitedReader.limitToPosition(1L);
+    while (limitedReader.hasNext()) {
+      limitedReader.next();
+    }
+    assertThat(limitedReader.hasNext()).isFalse();
+    assertThat(limitedReader.hasNext()).isFalse();
+    assertThatThrownBy(limitedReader::next).isInstanceOf(NoSuchElementException.class);
+
+    // when / then: filtered-empty and drained readers throw NoSuchElementException
     final var filteredEmptyReader = new LogContentReader(logPath);
     filteredEmptyReader.filterForProcessInstance(0xCAFE);
-    assertThat(filteredEmptyReader.hasNext()).isFalse();
+    assertThatThrownBy(filteredEmptyReader::next).isInstanceOf(NoSuchElementException.class);
 
     final var drainedReader = new LogContentReader(logPath);
     while (drainedReader.hasNext()) {
       drainedReader.next();
     }
-
-    // when / then
-    assertThatThrownBy(uninitializedReader::next).isInstanceOf(NoSuchElementException.class);
-    assertThatThrownBy(filteredEmptyReader::next).isInstanceOf(NoSuchElementException.class);
     assertThatThrownBy(drainedReader::next).isInstanceOf(NoSuchElementException.class);
   }
 

@@ -16,6 +16,7 @@
 package io.zell.zdb.state.incident;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record IncidentDetails(long key) {}
+public record IncidentDetails(@JsonProperty(required = true) long key) {}

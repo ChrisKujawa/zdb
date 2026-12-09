@@ -102,7 +102,7 @@ public class Version82Test {
     @Test
     public void shouldReadStatusFromLog() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logStatus = new LogStatus(logPath);
 
       // when
@@ -126,7 +126,7 @@ public class Version82Test {
     @Test
     public void shouldThrowWhenReadStatusFromNonExistingLog() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(new File("/tmp/doesntExist"), "1");
+      final var logPath = ZeebePaths.getLogPath(new File("/tmp/doesntExist"), "1");
 
       // when - throw
       assertThatThrownBy(() -> new LogStatus(logPath))
@@ -137,7 +137,7 @@ public class Version82Test {
     @Test
     public void shouldBuildLogContent() throws JsonProcessingException {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
 
       // when
@@ -154,7 +154,7 @@ public class Version82Test {
     @Test
     public void shouldReadLogContentWithIterator() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
 
@@ -168,7 +168,7 @@ public class Version82Test {
     @Test
     public void shouldReadRejection() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
 
       // when
@@ -206,7 +206,7 @@ public class Version82Test {
                     "startInstructions":[]}}
                     }
 """);
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
 
       // when
@@ -248,7 +248,7 @@ public class Version82Test {
                     "flowScopeKey":-1,"bpmnEventType":"UNSPECIFIED","parentProcessInstanceKey":-1,
                     "parentElementInstanceKey":-1}}
 """);
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       logContentReader.filterForProcessInstance(metadata.processInstanceKey());
 
@@ -277,7 +277,7 @@ public class Version82Test {
     @Test
     public void shouldSkipFirstPartOfLog() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       logContentReader.seekToPosition(10);
@@ -318,7 +318,7 @@ public class Version82Test {
     @Test
     public void shouldNotSkipIfNegativeSeek() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       logContentReader.seekToPosition(-1);
@@ -333,7 +333,7 @@ public class Version82Test {
     @Test
     public void shouldNotSkipIfZeroSeek() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       logContentReader.seekToPosition(0);
@@ -348,7 +348,7 @@ public class Version82Test {
     @Test
     public void shouldSeekToEndOfLogIfNoExistingSeek() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       logContentReader.seekToPosition(Long.MAX_VALUE);
@@ -387,7 +387,7 @@ public class Version82Test {
     @Test
     public void shouldLimitLogToPosition() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       logContentReader.limitToPosition(30);
@@ -426,7 +426,7 @@ public class Version82Test {
     @Test
     public void shouldLimitViaPositionExclusive() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       logContentReader.limitToPosition(1);
@@ -446,7 +446,7 @@ public class Version82Test {
     @Test
     public void shouldConvertRecordToColumn() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       logContentReader.limitToPosition(2);
@@ -473,7 +473,7 @@ public class Version82Test {
     @Test
     public void shouldWriteTableHeaderToStreamWhenNoDataFound() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var outputStream = new ByteArrayOutputStream();
       logContentReader.limitToPosition(30);
@@ -493,7 +493,7 @@ public class Version82Test {
     @Test
     public void shouldWriteTableToStream() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       final var outputStream = new ByteArrayOutputStream();
@@ -517,7 +517,7 @@ public class Version82Test {
     @Test
     public void shouldSeekAndLimitLogWithPosition() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       logContentReader.seekToPosition(5);
@@ -557,7 +557,7 @@ public class Version82Test {
     @Test
     public void shouldFilterWithProcessInstanceKey() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       logContentReader.filterForProcessInstance(2251799813685252L);
@@ -596,7 +596,7 @@ public class Version82Test {
     @Test
     public void shouldFilterWithNoExistingProcessInstanceKey() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       logContentReader.filterForProcessInstance(0xCAFE);
@@ -611,7 +611,7 @@ public class Version82Test {
     @Test
     public void shouldFilterWithProcessInstanceKeyAndSetBeginAndEndOfLogPosition() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var records = new ArrayList<PersistedRecord>();
       logContentReader.filterForProcessInstance(2251799813685252L);
@@ -681,7 +681,7 @@ public class Version82Test {
     @Test
     public void shouldReturnLogContentAsDotFile() throws JsonProcessingException {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
       final var content = logContentReader.readAll();
 
@@ -695,7 +695,7 @@ public class Version82Test {
     @Test
     public void shouldContainNoDuplicatesInLogContent() throws JsonProcessingException {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logContentReader = new LogContentReader(logPath);
 
       // when
@@ -714,7 +714,7 @@ public class Version82Test {
     @Test
     public void shouldSearchPositionInLog() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logSearch = new LogSearch(logPath);
       final var position = 1;
 
@@ -729,7 +729,7 @@ public class Version82Test {
     @Test
     public void shouldReturnNullOnNegPosition() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logSearch = new LogSearch(logPath);
 
       // when
@@ -742,7 +742,7 @@ public class Version82Test {
     @Test
     public void shouldReturnNullOnToBigPosition() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logSearch = new LogSearch(logPath);
 
       // when
@@ -755,7 +755,7 @@ public class Version82Test {
     @Test
     public void shouldSearchIndexInLog() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logSearch = new LogSearch(logPath);
       final var index = 7;
 
@@ -769,7 +769,7 @@ public class Version82Test {
     @Test
     public void shouldNotReturnDuplicatesWhenSearchForIndexInLog() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logSearch = new LogSearch(logPath);
       final var index = 7;
 
@@ -789,7 +789,7 @@ public class Version82Test {
     @Test
     public void shouldReturnNullOnNegIndex() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logSearch = new LogSearch(logPath);
 
       // when
@@ -802,7 +802,7 @@ public class Version82Test {
     @Test
     public void shouldReturnNullOnToBigIndex() {
       // given
-      final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+      final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
       final var logSearch = new LogSearch(logPath);
 
       // when
@@ -819,7 +819,7 @@ public class Version82Test {
     public void shouldCreateStatsForCompleteState() {
       // given
       final var experimental =
-          new ZeebeDbReader(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
+          new ZeebeDbReader(ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION));
 
       // when
       final var cfMap = experimental.stateStatistics();
@@ -836,7 +836,7 @@ public class Version82Test {
     public void shouldVisitValuesAsJson() throws JsonProcessingException {
       // given
       final var experimental =
-          new ZeebeDbReader(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
+          new ZeebeDbReader(ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION));
       final var incidents = new ArrayList<String>();
       final ZeebeDbReader.JsonValueVisitor jsonVisitor =
           (cf, k, v) -> {
@@ -870,7 +870,7 @@ public class Version82Test {
     public void shouldListProcesses() {
       // given
       final var processState =
-          new ProcessState(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
+          new ProcessState(ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION));
       final var processes = new HashMap<Long, String>();
 
       // when
@@ -889,7 +889,7 @@ public class Version82Test {
     public void shouldGetProcessDetails() throws JsonProcessingException {
       // given
       final var processes = new ArrayList<String>();
-      final Path runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
+      final Path runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION);
       final var processState = new ProcessState(runtimePath);
 
       // when
@@ -919,7 +919,7 @@ public class Version82Test {
 
       // when
       final var processState =
-          new ProcessState(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
+          new ProcessState(ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION));
       processState.processDetails(0xCAFE, (k, v) -> processes.add(v));
 
       // then
@@ -933,7 +933,7 @@ public class Version82Test {
 
       // when
       final var processState =
-          new InstanceState(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
+          new InstanceState(ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION));
       final var actualInstanceDetails = processState.getInstance(processInstanceKey);
 
       // then
@@ -956,7 +956,7 @@ public class Version82Test {
 
       // when
       final var processState =
-          new InstanceState(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
+          new InstanceState(ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION));
       final var actualInstanceDetails = processState.getInstance(elementInstanceKey);
 
       // then
@@ -980,7 +980,7 @@ public class Version82Test {
       final var processInstanceKey = metadata.processInstanceKey();
       final var elementInstanceKey = metadata.elementInstanceKey();
       final var processState =
-          new InstanceState(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
+          new InstanceState(ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION));
       final var list = new ArrayList<String>();
 
       // when
@@ -1033,7 +1033,7 @@ public class Version82Test {
     public void shouldNotFailOnNonExistingProcessInstance() {
       // when
       final var processState =
-          new InstanceState(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
+          new InstanceState(ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION));
       final var actualInstanceDetails = processState.getInstance(0xCAFE);
 
       // then
@@ -1044,7 +1044,7 @@ public class Version82Test {
     public void shouldFindInstancesWithPredicate() {
       // given
       final var instanceState =
-          new InstanceState(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
+          new InstanceState(ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION));
       final var processes = new HashMap<Long, String>();
 
       // when
@@ -1063,7 +1063,7 @@ public class Version82Test {
     @Test
     public void shouldGetIncidentDetails() throws JsonProcessingException {
       // given
-      final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
+      final var runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION);
 
       // when
       final var incidentState = new IncidentState(runtimePath);
@@ -1090,7 +1090,7 @@ public class Version82Test {
     @Test
     public void shouldListIncidentDetails() throws JsonProcessingException {
       // given
-      final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
+      final var runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION);
       final var list = new ArrayList<String>();
 
       // when

@@ -64,7 +64,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchStateStatistics() throws IOException {
     // given
-    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), "1");
 
     // when
     final var output = StateOutput.statistics(runtimePath);
@@ -76,7 +76,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchStateList() throws IOException {
     // given
-    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), "1");
 
     // when
     final var output = StateOutput.list(runtimePath, "", "default");
@@ -88,7 +88,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchProcessList() throws IOException {
     // given
-    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), "1");
 
     // when
     final var output = prettyPrint(ProcessOutput.list(runtimePath));
@@ -100,7 +100,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchProcessDetails() throws IOException {
     // given
-    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), "1");
     final var processKey = metadata.firstProcessKey();
 
     // when
@@ -113,7 +113,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchProcessInstances() throws IOException {
     // given
-    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), "1");
     final var processKey = metadata.firstProcessKey();
 
     // when
@@ -126,7 +126,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchInstanceDetails() throws IOException {
     // given
-    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), "1");
     final var processInstanceKey = metadata.processInstanceKey();
 
     // when
@@ -139,7 +139,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchInstanceList() throws IOException {
     // given
-    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), "1");
 
     // when
     final var output = prettyPrint(InstanceOutput.list(runtimePath));
@@ -151,7 +151,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchIncidentList() throws IOException {
     // given
-    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), "1");
 
     // when
     final var output = prettyPrint(IncidentOutput.list(runtimePath));
@@ -163,7 +163,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchIncidentDetails() throws IOException {
     // given
-    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(snapshotDir.toFile(), "1");
     final var incidentKey = metadata.incidentKey();
 
     // when
@@ -178,7 +178,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchLogStatus() throws IOException {
     // given
-    final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), "1");
+    final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), "1");
 
     // when
     final var output = prettyPrint(LogOutput.status(logPath));
@@ -190,7 +190,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchRaftStatus() throws IOException {
     // given
-    final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), "1");
+    final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), "1");
 
     // when
     final var output = prettyPrint(RaftOutput.json(logPath));
@@ -202,7 +202,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchLogContentJson() throws IOException {
     // given
-    final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), "1");
+    final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), "1");
 
     // when
     final var output = prettyPrint(LogOutput.contentJson(logPath));
@@ -214,7 +214,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchLogContentTable() throws IOException {
     // given
-    final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), "1");
+    final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), "1");
 
     // when
     final var output = LogOutput.printTable(logPath, 0, Long.MAX_VALUE, 0);
@@ -226,7 +226,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchLogContentDot() throws IOException {
     // given
-    final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), "1");
+    final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), "1");
 
     // when
     final var output = LogOutput.printDot(logPath);
@@ -238,7 +238,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchLogSearchByPosition() throws IOException {
     // given
-    final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), "1");
+    final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), "1");
 
     // when — position 1 is the lowest record position; always present in the snapshot
     final var output = prettyPrint(LogOutput.searchPosition(logPath, 1));
@@ -250,7 +250,7 @@ class Version87GoldenTest {
   @Test
   void shouldMatchLogSearchByIndex() throws IOException {
     // given
-    final var logPath = ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), "1");
+    final var logPath = ZeebePaths.getLogPath(snapshotDir.toFile(), "1");
 
     // when — index 1 is the lowest Raft index; always present in the snapshot
     final var output = prettyPrint(LogOutput.searchIndex(logPath, 1));

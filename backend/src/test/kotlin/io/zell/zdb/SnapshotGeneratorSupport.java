@@ -151,7 +151,7 @@ public final class SnapshotGeneratorSupport {
     SnapshotFixture.deleteRecursively(snapshotTarget);
     SnapshotFixture.copyDirectory(context.tempDir(), snapshotTarget);
 
-    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotTarget.toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(snapshotTarget.toFile(), "1");
     final var incidentKeys = new ArrayList<Long>();
     new IncidentState(runtimePath)
         .listIncidents(json -> {

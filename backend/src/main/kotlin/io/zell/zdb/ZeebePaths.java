@@ -13,27 +13,23 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.zell.zdb
+package io.zell.zdb;
 
-import java.io.File
-import java.nio.file.Path
+import java.io.File;
+import java.nio.file.Path;
 
-class ZeebePaths {
+public class ZeebePaths {
 
-    companion object {
-        fun getRuntimePath(dataPath : File, partition : String) : Path {
-            return dataPath.toPath()
-                .resolve("raft-partition")
-                .resolve("partitions")
-                .resolve(partition)
-                .resolve("runtime")
-        }
+  public static Path getRuntimePath(File dataPath, String partition) {
+    return dataPath
+        .toPath()
+        .resolve("raft-partition")
+        .resolve("partitions")
+        .resolve(partition)
+        .resolve("runtime");
+  }
 
-        fun getLogPath(dataPath : File, partition : String) : Path {
-            return dataPath.toPath()
-                .resolve("raft-partition")
-                .resolve("partitions")
-                .resolve(partition)
-        }
-    }
+  public static Path getLogPath(File dataPath, String partition) {
+    return dataPath.toPath().resolve("raft-partition").resolve("partitions").resolve(partition);
+  }
 }

@@ -56,10 +56,10 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Migrated from a container-based integration test (Testcontainers spinning up
- * `camunda/camunda:8.8.0`) to run against the pre-committed {@code zeebe-states/v8.8.zip}
- * snapshot produced by {@link SnapshotGeneratorV88Test}. Same coverage — seek/limit/filter log
- * traversal, rejection handling, no-duplicate checks, log search, error paths, and
- * element-instance-by-key — now deterministic and Docker-free.
+ * `camunda/camunda:8.8.0`) to run against the pre-committed {@code zeebe-states/v8.8.zip} snapshot
+ * produced by {@link SnapshotGeneratorV88Test}. Same coverage — seek/limit/filter log traversal,
+ * rejection handling, no-duplicate checks, log search, error paths, and element-instance-by-key —
+ * now deterministic and Docker-free.
  */
 class Version88Test {
 
@@ -670,8 +670,7 @@ class Version88Test {
   @Test
   void shouldThrowWhenReadStatusFromNonExistingLog() {
     // given
-    final var logPath =
-        ZeebePaths.Companion.getLogPath(new File("/tmp/doesntExist"), PARTITION);
+    final var logPath = ZeebePaths.Companion.getLogPath(new File("/tmp/doesntExist"), PARTITION);
 
     // when / then
     assertThatThrownBy(() -> new LogStatus(logPath))
@@ -682,12 +681,12 @@ class Version88Test {
   @Test
   void shouldNotFailOnNonExistingProcess() {
     // given
-    final var runtimePath =
-        ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
+    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
     final var processes = new ArrayList<String>();
 
     // when
-    new ProcessState(runtimePath).processDetails(0xCAFE, (key, valueJson) -> processes.add(valueJson));
+    new ProcessState(runtimePath)
+        .processDetails(0xCAFE, (key, valueJson) -> processes.add(valueJson));
 
     // then
     assertThat(processes).isEmpty();
@@ -696,8 +695,7 @@ class Version88Test {
   @Test
   void shouldNotFailOnNonExistingProcessInstance() {
     // given
-    final var runtimePath =
-        ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
+    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
 
     // when
     final var result = new InstanceState(runtimePath).getInstance(0xCAFE);
@@ -711,8 +709,7 @@ class Version88Test {
   @Test
   void shouldGetElementInstanceDetails() throws JsonProcessingException {
     // given
-    final var runtimePath =
-        ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
+    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
     final long processInstanceKey = metadata.processInstanceKey();
     final long elementInstanceKey = metadata.elementInstanceKey();
 
@@ -741,8 +738,7 @@ class Version88Test {
   @Test
   void shouldCreateStatsForCompleteState() {
     // given
-    final var runtimePath =
-        ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
+    final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
 
     // when
     final var cfMap = new ZeebeDbReader(runtimePath).stateStatistics();

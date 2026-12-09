@@ -35,14 +35,13 @@ final class OutputSupport {
     output.append("[");
     final var first = new boolean[] {true};
 
-    items.accept(
-        item -> {
-          if (!first[0]) {
-            output.append(",");
-          }
-          first[0] = false;
-          output.append(item);
-        });
+    items.accept(item -> {
+      if (!first[0]) {
+        output.append(",");
+      }
+      first[0] = false;
+      output.append(item);
+    });
     output.append("]");
     return output.toString();
   }

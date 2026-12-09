@@ -23,38 +23,41 @@ import io.atomix.raft.storage.log.entry.RaftEntry;
 import io.zell.zdb.journal.ReadOnlyJournalRecord;
 
 /** Indexed journal entry. */
-public record IndexedRaftLogEntryImpl(long index, long term, RaftEntry entry, ReadOnlyJournalRecord record)
-         {
-    public IndexedRaftLogEntryImpl(final long term, final RaftEntry entry, final ReadOnlyJournalRecord record) {
-        this(record.index(), term, entry, record);
-    }
+public record IndexedRaftLogEntryImpl(
+    long index, long term, RaftEntry entry, ReadOnlyJournalRecord record) {
+  public IndexedRaftLogEntryImpl(
+      final long term, final RaftEntry entry, final ReadOnlyJournalRecord record) {
+    this(record.index(), term, entry, record);
+  }
 
-    public IndexedRaftLogEntryImpl(long index, long term, RaftEntry entry, ReadOnlyJournalRecord record) {
-        this.index = index;
-        this.term = term;
-        this.entry = entry;
-        this.record = record;
-    }
+  public IndexedRaftLogEntryImpl(
+      long index, long term, RaftEntry entry, ReadOnlyJournalRecord record) {
+    this.index = index;
+    this.term = term;
+    this.entry = entry;
+    this.record = record;
+  }
 
-    public boolean isApplicationEntry() {
-        return this.entry instanceof ApplicationEntry;
-    }
+  public boolean isApplicationEntry() {
+    return this.entry instanceof ApplicationEntry;
+  }
 
-    public ApplicationEntry getApplicationEntry() {
-        return (ApplicationEntry)this.entry;
-    }
+  public ApplicationEntry getApplicationEntry() {
+    return (ApplicationEntry) this.entry;
+  }
 
-    public PersistedRaftRecord getPersistedRaftRecord() {
-        byte[] serializedRaftLogEntry = new byte[this.record.data().capacity()];
-        this.record.data().getBytes(0, serializedRaftLogEntry);
-        return new PersistedRaftRecord(this.term, this.index, this.record.asqn(), this.record.checksum(), serializedRaftLogEntry);
-    }
+  public PersistedRaftRecord getPersistedRaftRecord() {
+    byte[] serializedRaftLogEntry = new byte[this.record.data().capacity()];
+    this.record.data().getBytes(0, serializedRaftLogEntry);
+    return new PersistedRaftRecord(
+        this.term, this.index, this.record.asqn(), this.record.checksum(), serializedRaftLogEntry);
+  }
 
-    public long index() {
-        return this.index;
-    }
+  public long index() {
+    return this.index;
+  }
 
-    public long term() {
-        return this.term;
-    }
+  public long term() {
+    return this.term;
+  }
 }

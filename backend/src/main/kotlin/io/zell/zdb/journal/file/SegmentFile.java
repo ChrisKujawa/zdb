@@ -17,9 +17,9 @@
  */
 package io.zell.zdb.journal.file;
 
-import java.io.File;
-
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.io.File;
 
 /**
  * Segment file utility.

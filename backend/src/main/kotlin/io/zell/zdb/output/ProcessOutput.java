@@ -26,18 +26,15 @@ public final class ProcessOutput {
   private ProcessOutput() {}
 
   public static String list(final Path partitionPath) {
-    return OutputSupport.jsonArray(
-        item ->
-            new ProcessState(partitionPath)
-                .listProcesses((key, valueJson) -> item.accept(valueJson)));
+    return OutputSupport.jsonArray(item ->
+        new ProcessState(partitionPath).listProcesses((key, valueJson) -> item.accept(valueJson)));
   }
 
   public static void writeList(final PrintStream out, final Path partitionPath) {
     new JsonPrinter(out)
-        .surround(
-            (printer) ->
-                new ProcessState(partitionPath)
-                    .listProcesses((key, valueJson) -> printer.accept(valueJson)));
+        .surround(printer ->
+            new ProcessState(partitionPath)
+                .listProcesses((key, valueJson) -> printer.accept(valueJson)));
   }
 
   public static String entity(final Path partitionPath, final long key) {
@@ -48,31 +45,28 @@ public final class ProcessOutput {
 
   public static void writeEntity(final PrintStream out, final Path partitionPath, final long key) {
     new JsonPrinter(out)
-        .surround(
-            (printer) ->
-                new ProcessState(partitionPath)
-                    .processDetails(key, (k, valueJson) -> printer.accept(valueJson)));
+        .surround(printer ->
+            new ProcessState(partitionPath)
+                .processDetails(key, (k, valueJson) -> printer.accept(valueJson)));
   }
 
   public static String instances(final Path partitionPath, final long processKey) {
-    return OutputSupport.jsonArray(
-        item ->
-            new InstanceState(partitionPath)
-                .listProcessInstances(
-                    processInstanceRecordDetails ->
-                        processInstanceRecordDetails.getProcessDefinitionKey() == processKey,
-                    (key, valueJson) -> item.accept(valueJson)));
+    return OutputSupport.jsonArray(item ->
+        new InstanceState(partitionPath)
+            .listProcessInstances(
+                processInstanceRecordDetails ->
+                    processInstanceRecordDetails.getProcessDefinitionKey() == processKey,
+                (key, valueJson) -> item.accept(valueJson)));
   }
 
   public static void writeInstances(
       final PrintStream out, final Path partitionPath, final long processKey) {
     new JsonPrinter(out)
-        .surround(
-            (printer) ->
-                new InstanceState(partitionPath)
-                    .listProcessInstances(
-                        processInstanceRecordDetails ->
-                            processInstanceRecordDetails.getProcessDefinitionKey() == processKey,
-                        (key, valueJson) -> printer.accept(valueJson)));
+        .surround(printer ->
+            new InstanceState(partitionPath)
+                .listProcessInstances(
+                    processInstanceRecordDetails ->
+                        processInstanceRecordDetails.getProcessDefinitionKey() == processKey,
+                    (key, valueJson) -> printer.accept(valueJson)));
   }
 }

@@ -18,12 +18,18 @@ package io.zell.zdb;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.camunda.zeebe.db.impl.ZeebeDbConstants;
 import io.camunda.zeebe.protocol.ZbColumnFamilies;
+import io.camunda.zeebe.protocol.record.RecordType;
+import io.camunda.zeebe.protocol.record.RejectionType;
+import io.camunda.zeebe.protocol.record.ValueType;
+import io.camunda.zeebe.protocol.record.intent.ProcessInstanceIntent;
 import io.camunda.zeebe.test.util.MsgPackUtil;
 import io.zell.zdb.log.LogContentReader;
 import io.zell.zdb.log.LogFactory;
 import io.zell.zdb.log.LogStatusDetails;
+import io.zell.zdb.log.records.Record;
 import io.zell.zdb.state.instance.InstanceState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -68,6 +74,66 @@ final class MigrationEdgeCaseTest {
     assertThat(emptyDetails.toString()).isEqualTo("{}");
     assertThat(raftOnlyDetails.toString())
         .isEqualTo("{\"lowestIndex\":1,\"highestIndex\":3,\"highestTerm\":2}");
+  }
+
+  @Test
+  void shouldPreserveExplicitNullsWhileOmittingDefaultSentinelsInRecordToString() {
+    // given
+    final var emptyObject = new ObjectMapper().createObjectNode();
+    final var recordWithDefaultSentinels =
+        new Record(
+            1L,
+            -1L,
+            100L,
+            2L,
+            RecordType.EVENT,
+            ValueType.PROCESS_INSTANCE,
+            ProcessInstanceIntent.ELEMENT_ACTIVATING,
+            RejectionType.NULL_VAL,
+            "",
+            0L,
+            0,
+            4,
+            "8.8.0",
+            0,
+            "",
+            emptyObject,
+            null);
+    final var recordWithExplicitNulls =
+        new Record(
+            1L,
+            -1L,
+            100L,
+            2L,
+            RecordType.EVENT,
+            ValueType.PROCESS_INSTANCE,
+            ProcessInstanceIntent.ELEMENT_ACTIVATING,
+            null,
+            null,
+            null,
+            0,
+            4,
+            "8.8.0",
+            null,
+            null,
+            emptyObject,
+            null);
+
+    // when / then
+    assertThat(recordWithDefaultSentinels.toString())
+        .isEqualTo(
+            "{\"position\":1,\"sourceRecordPosition\":-1,\"timestamp\":100,\"key\":2,"
+                + "\"recordType\":\"EVENT\",\"valueType\":\"PROCESS_INSTANCE\","
+                + "\"intent\":\"ELEMENT_ACTIVATING\",\"protocolVersion\":4,"
+                + "\"brokerVersion\":\"8.8.0\",\"recordValue\":{}}");
+    assertThat(recordWithExplicitNulls.toString())
+        .isEqualTo(
+            "{\"position\":1,\"sourceRecordPosition\":-1,\"timestamp\":100,\"key\":2,"
+                + "\"recordType\":\"EVENT\",\"valueType\":\"PROCESS_INSTANCE\","
+                + "\"intent\":\"ELEMENT_ACTIVATING\",\"rejectionType\":null,"
+                + "\"rejectionReason\":null,\"requestId\":null,\"protocolVersion\":4,"
+                + "\"brokerVersion\":\"8.8.0\",\"recordVersion\":null,\"authData\":null,"
+                + "\"recordValue\":{}}");
   }
 
   @Test

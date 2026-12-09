@@ -15,6 +15,7 @@
  */
 package io.zell.zdb.log;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -42,7 +43,10 @@ public class LogContentReader implements Iterator<PersistedRecord> {
   private static final int PROTOCOL_VERSION_83 = 4;
 
   private final ObjectMapper objectMapper =
-      new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+      new ObjectMapper()
+          .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+          .configure(DeserializationFeature.ACCEPT_FLOAT_AS_INT, false)
+          .configure(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS, true);
   private final RaftLogReader reader;
   private Predicate<PersistedRecord> isInLimit = record -> true;
   private Predicate<ApplicationRecord> applicationRecordFilter = null;
@@ -151,7 +155,7 @@ public class LogContentReader implements Iterator<PersistedRecord> {
     try {
       recordValue = objectMapper.readTree(valueJson);
       pInstanceRelatedValue = objectMapper.readValue(valueJson, ProcessInstanceRelatedValue.class);
-    } catch (Exception e) {
+    } catch (JsonProcessingException e) {
       throw new RuntimeException("Failed to parse record value JSON", e);
     }
 

@@ -968,7 +968,7 @@ public class Version86Test {
     // when
     instanceState.listProcessInstances(
         processInstanceRecordDetails ->
-            processInstanceRecordDetails.getBpmnProcessId().equals("process"),
+            processInstanceRecordDetails.bpmnProcessId().equals("process"),
         (key, valueJson) ->
             processes.put(
                 new UnsafeBuffer(key).getLong(Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),

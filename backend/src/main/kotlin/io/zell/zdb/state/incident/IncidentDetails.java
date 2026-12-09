@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.zell.zdb.state.incident
+package io.zell.zdb.state.incident;
 
-import kotlinx.serialization.Serializable
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
-@Serializable
-data class IncidentDetails(val key: Long, ) {
-}
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record IncidentDetails(@JsonProperty(required = true) long key) {}

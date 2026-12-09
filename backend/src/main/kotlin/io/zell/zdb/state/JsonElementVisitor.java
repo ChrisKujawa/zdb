@@ -13,12 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.zell.zdb.state.instance
+package io.zell.zdb.state;
 
-import io.camunda.zeebe.protocol.record.intent.ProcessInstanceIntent
-import kotlinx.serialization.Serializable
-
-@Serializable
-class ElementDetails constructor(val key : Long,
-                                        val state: ProcessInstanceIntent,
-                                        val processInstanceRecord: ProcessInstanceRecordDetails)
+/** Interface which can be used to visit key-value pairs combined as elements (encoded in JSON). */
+public interface JsonElementVisitor {
+  void visit(String jsonElement);
+}

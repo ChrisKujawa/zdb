@@ -15,6 +15,7 @@
  */
 package io.zell.zdb.state;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.camunda.zeebe.db.impl.ZeebeDbConstants;
 import io.camunda.zeebe.protocol.ZbColumnFamilies;
@@ -168,7 +169,7 @@ public class ZeebeDbReader {
     var stateStatistics = stateStatistics();
     try {
       return OBJECT_MAPPER.writeValueAsString(stateStatistics);
-    } catch (Exception e) {
+    } catch (JsonProcessingException e) {
       throw new RuntimeException("Failed to serialize state statistics to JSON", e);
     }
   }

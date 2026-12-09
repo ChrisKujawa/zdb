@@ -30,7 +30,14 @@ public class RaftStatus {
   private final MetaStoreReader reader;
 
   public RaftStatus(Path partitionPath) {
-    var partitionId = partitionPath.getFileName().toString();
+    var fileName = partitionPath.getFileName();
+    if (fileName == null) {
+      throw new IllegalArgumentException(
+          "Expected partition directory path with file name, but path was '"
+              + partitionPath
+              + "'.");
+    }
+    var partitionId = fileName.toString();
     var metaPath = partitionPath.resolve("raft-partition-partition-" + partitionId + ".meta");
     var configPath = partitionPath.resolve("raft-partition-partition-" + partitionId + ".conf");
 

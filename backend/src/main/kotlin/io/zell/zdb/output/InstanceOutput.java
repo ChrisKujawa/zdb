@@ -33,14 +33,17 @@ public final class InstanceOutput {
   }
 
   public static String list(final Path partitionPath) {
-    return OutputSupport.jsonArray(item ->
-        new InstanceState(partitionPath).listInstances((key, valueJson) -> item.accept(valueJson)));
+    return OutputSupport.jsonArray(
+        item ->
+            new InstanceState(partitionPath)
+                .listInstances((key, valueJson) -> item.accept(valueJson)));
   }
 
   public static void writeList(final PrintStream out, final Path partitionPath) {
     new JsonPrinter(out)
-        .surround(printer ->
-            new InstanceState(partitionPath)
-                .listInstances((key, valueJson) -> printer.accept(valueJson)));
+        .surround(
+            printer ->
+                new InstanceState(partitionPath)
+                    .listInstances((key, valueJson) -> printer.accept(valueJson)));
   }
 }

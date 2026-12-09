@@ -16,6 +16,7 @@
  */
 package io.zell.zdb.journal.file;
 
+
 import io.zell.zdb.journal.ReadOnlyJournalRecord;
 
 /**
@@ -54,8 +55,8 @@ interface JournalIndex {
   /**
    * Checks if the entry at this index might have been already indexed. Note that the result is
    * probabilistic. If it returns true, it does not mean the lookup return exact index. If it
-   * returns false, it is likely that calling {@link JournalIndex#index(ReadOnlyJournalRecord, int)}
-   * with the entry at this index is useful.
+   * returns false, it is likely that calling {@link JournalIndex#index(ReadOnlyJournalRecord, int)} with
+   * the entry at this index is useful.
    *
    * @param index
    * @return true if this index likely have been already indexed. false if otherwise.

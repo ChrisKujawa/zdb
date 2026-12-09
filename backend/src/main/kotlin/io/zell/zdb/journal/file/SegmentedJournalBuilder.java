@@ -17,10 +17,10 @@
  */
 package io.zell.zdb.journal.file;
 
+import java.io.File;
+
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.io.File;
 
 /** Raft log builder. */
 @SuppressWarnings("UnusedReturnValue")
@@ -99,7 +99,12 @@ public class SegmentedJournalBuilder {
 
   public SegmentedReadOnlyJournal build() {
     final var journalIndex = new SparseJournalIndex(journalIndexDensity);
-    final var segmentsManager = new SegmentsManager(journalIndex, maxSegmentSize, directory, name);
+    final var segmentsManager =
+        new SegmentsManager(
+            journalIndex,
+            maxSegmentSize,
+            directory,
+            name);
 
     return new SegmentedReadOnlyJournal(journalIndex, segmentsManager);
   }

@@ -109,7 +109,7 @@ public class ZeebeStateTest {
     final var state = new HashMap<String, Map<Long, String>>();
     final ZeebeDbReader.JsonValueVisitor jsonVisitor =
         (cf, k, v) -> {
-          final var keyValues = state.computeIfAbsent(cf, columnFamily -> new HashMap<>());
+          final var keyValues = state.computeIfAbsent(cf, (columnFamily) -> new HashMap<>());
 
           keyValues.put(
               new UnsafeBuffer(k).getLong(Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER), v);

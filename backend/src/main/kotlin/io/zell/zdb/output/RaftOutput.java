@@ -41,15 +41,14 @@ public final class RaftOutput {
     final var status = new RaftStatus(partitionPath).details();
     out.printf(
         """
-        --------------------------------------------------------------
-        Raft Status for partition '%s':
-        --------------------------------------------------------------
-        Meta Store:
-            Term:                    %d
-            Last Flushed Index:      %d
-            Commit Index:            %d
-            Voted For:               %s%n\
-        """,
+            --------------------------------------------------------------
+            Raft Status for partition '%s':
+            --------------------------------------------------------------
+            Meta Store:
+                Term:                    %d
+                Last Flushed Index:      %d
+                Commit Index:            %d
+                Voted For:               %s%n""",
         partitionPath.getFileName(),
         status.meta().term(),
         status.meta().lastFlushedIndex(),
@@ -57,17 +56,16 @@ public final class RaftOutput {
         status.meta().votedFor());
     out.printf(
         """
-        --------------------------------------------------------------
-        Configuration:
-            Index:                   %d
-            Term:                    %d
-            Time:                    %d
-            Force:                   %b
-            Requires Join Consensus: %b
-            New Members:             %s
-            Old Members:             %s
-        --------------------------------------------------------------\
-        """,
+            --------------------------------------------------------------
+            Configuration:
+                Index:                   %d
+                Term:                    %d
+                Time:                    %d
+                Force:                   %b
+                Requires Join Consensus: %b
+                New Members:             %s
+                Old Members:             %s
+            --------------------------------------------------------------""",
         status.config().index(),
         status.config().term(),
         status.config().time(),
@@ -85,11 +83,11 @@ public final class RaftOutput {
     return "["
         + System.lineSeparator()
         + members.stream()
-            .map(m ->
-                """
-                \t\tId: %s, Type: %s, Hash: %d, Updated: %s\
-                """
-                    .formatted(m.id(), m.type(), m.hash(), m.lastUpdated()))
+            .map(
+                m ->
+                    """
+            \t\tId: %s, Type: %s, Hash: %d, Updated: %s"""
+                        .formatted(m.id(), m.type(), m.hash(), m.lastUpdated()))
             .collect(Collectors.joining(System.lineSeparator()))
         + System.lineSeparator()
         + "    ]";

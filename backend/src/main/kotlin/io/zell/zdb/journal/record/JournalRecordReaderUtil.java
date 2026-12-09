@@ -10,8 +10,9 @@ package io.zell.zdb.journal.record;
 import io.camunda.zeebe.journal.CorruptedJournalException;
 import io.camunda.zeebe.journal.JournalException.InvalidIndex;
 import io.camunda.zeebe.journal.util.ChecksumGenerator;
-import io.zell.zdb.journal.ReadOnlyJournalRecord;
 import java.nio.ByteBuffer;
+
+import io.zell.zdb.journal.ReadOnlyJournalRecord;
 import org.agrona.concurrent.UnsafeBuffer;
 
 /** Common methods used by SegmentWriter and SegmentReader to read records from a buffer. */

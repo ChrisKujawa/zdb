@@ -15,12 +15,13 @@ import io.camunda.zeebe.util.VersionUtil;
 import io.camunda.zeebe.util.buffer.BufferReader;
 import io.camunda.zeebe.util.buffer.BufferUtil;
 import io.camunda.zeebe.util.buffer.BufferWriter;
-import java.nio.charset.StandardCharsets;
-import java.util.Objects;
-import java.util.Optional;
 import org.agrona.DirectBuffer;
 import org.agrona.MutableDirectBuffer;
 import org.agrona.concurrent.UnsafeBuffer;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Objects;
+import java.util.Optional;
 
 public final class RecordMetadataBefore83 implements BufferWriter, BufferReader {
   public static final int BLOCK_LENGTH =
@@ -71,11 +72,12 @@ public final class RecordMetadataBefore83 implements BufferWriter, BufferReader 
 
     brokerVersion =
         Optional.ofNullable(decoder.brokerVersion())
-            .map(versionDecoder ->
-                new VersionInfo(
-                    versionDecoder.majorVersion(),
-                    versionDecoder.minorVersion(),
-                    versionDecoder.patchVersion()))
+            .map(
+                versionDecoder ->
+                    new VersionInfo(
+                        versionDecoder.majorVersion(),
+                        versionDecoder.minorVersion(),
+                        versionDecoder.patchVersion()))
             .orElse(VersionInfo.UNKNOWN);
 
     final int rejectionReasonLength = decoder.rejectionReasonLength();

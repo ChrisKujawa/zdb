@@ -13,7 +13,6 @@ public interface JournalRecordSerializer {
 
   /**
    * Returns the number of bytes required to write a {@link RecordMetadata} to a buffer.
-   *
    * @return the expected length of a serialized metadata
    */
   int getMetadataLength();

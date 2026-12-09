@@ -16,6 +16,7 @@
  */
 package io.zell.zdb.journal;
 
+
 public interface ReadOnlyJournal extends AutoCloseable {
   /**
    * Returns the index of last record in the journal

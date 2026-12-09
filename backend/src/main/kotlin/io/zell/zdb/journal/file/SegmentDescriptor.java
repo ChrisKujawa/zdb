@@ -21,14 +21,15 @@ import io.camunda.zeebe.journal.file.DescriptorMetadataEncoder;
 import io.camunda.zeebe.journal.file.MessageHeaderEncoder;
 import io.camunda.zeebe.journal.file.SegmentDescriptorEncoder;
 import io.camunda.zeebe.journal.util.ChecksumGenerator;
-import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Objects;
+
 /**
  * The segment descriptor stores the metadata of a single segment {@link Segment} of a {@link
- * SegmentedReadOnlyJournal}. The descriptor is stored in the first bytes of the segment. The number
- * of bytes requires for the descriptor is dependent on the encoding used. The first byte of the
+ * SegmentedReadOnlyJournal}. The descriptor is stored in the first bytes of the segment. The number of
+ * bytes requires for the descriptor is dependent on the encoding used. The first byte of the
  * segment contains the version of the descriptor. The subsequent bytes contains the following
  * fields encoded using the SBE schema.
  *
@@ -75,14 +76,14 @@ final class SegmentDescriptor {
   private int lastPosition;
 
   SegmentDescriptor(
-      final byte version,
-      final int actingSchemaVersion,
-      final long id,
-      final long index,
-      final int maxSegmentSize,
-      final long lastIndex,
-      final int lastPosition,
-      final int encodedLength) {
+          final byte version,
+          final int actingSchemaVersion,
+          final long id,
+          final long index,
+          final int maxSegmentSize,
+          final long lastIndex,
+          final int lastPosition,
+          final int encodedLength) {
     this.version = version;
     this.actingSchemaVersion = actingSchemaVersion;
     this.id = id;
@@ -110,9 +111,9 @@ final class SegmentDescriptor {
    */
   static int getEncodingLength() {
     return VERSION_LENGTH
-        + MessageHeaderEncoder.ENCODED_LENGTH * 2
-        + DescriptorMetadataEncoder.BLOCK_LENGTH
-        + SegmentDescriptorEncoder.BLOCK_LENGTH;
+            + MessageHeaderEncoder.ENCODED_LENGTH * 2
+            + DescriptorMetadataEncoder.BLOCK_LENGTH
+            + SegmentDescriptorEncoder.BLOCK_LENGTH;
   }
 
   /**
@@ -168,17 +169,17 @@ final class SegmentDescriptor {
   @Override
   public String toString() {
     return "SegmentDescriptor{"
-        + "id="
-        + id
-        + ", index="
-        + index
-        + ", maxSegmentSize="
-        + maxSegmentSize
-        + ", lastIndex="
-        + lastIndex
-        + ", lastPosition="
-        + lastPosition
-        + '}';
+            + "id="
+            + id
+            + ", index="
+            + index
+            + ", maxSegmentSize="
+            + maxSegmentSize
+            + ", lastIndex="
+            + lastIndex
+            + ", lastPosition="
+            + lastPosition
+            + '}';
   }
 
   int lastPosition() {

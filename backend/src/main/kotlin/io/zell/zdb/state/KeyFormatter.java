@@ -53,8 +53,8 @@ public interface KeyFormatter {
               case 'i' -> new DbInt();
               case 'b' -> new DbByte();
               case 'B' -> new DbBytes();
-              default ->
-                  throw new IllegalArgumentException("Unknown key format component: " + chars[i]);
+              default -> throw new IllegalArgumentException(
+                  "Unknown key format component: " + chars[i]);
             };
       }
       return new DbValueFormatter(components);

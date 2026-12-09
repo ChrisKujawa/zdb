@@ -37,7 +37,7 @@ public class JsonPrinterTest {
     // given
 
     // when
-    jsonPrinter.surround(printer -> {});
+    jsonPrinter.surround((printer) -> {});
 
     // then
     Assertions.assertThat(out.toString()).isEqualTo("{\"data\":[]}");
@@ -48,9 +48,10 @@ public class JsonPrinterTest {
     // given
 
     // when
-    jsonPrinter.surround(printer -> {
-      printer.accept("{\"foo\":1}");
-    });
+    jsonPrinter.surround(
+        (printer) -> {
+          printer.accept("{\"foo\":1}");
+        });
 
     // then
     Assertions.assertThat(out.toString()).isEqualTo("{\"data\":[{\"foo\":1}]}");
@@ -61,11 +62,12 @@ public class JsonPrinterTest {
     // given
 
     // when
-    jsonPrinter.surround(printer -> {
-      printer.accept("{\"foo\":1}");
-      printer.accept("{\"foo\":1}");
-      printer.accept("{\"foo\":1}");
-    });
+    jsonPrinter.surround(
+        (printer) -> {
+          printer.accept("{\"foo\":1}");
+          printer.accept("{\"foo\":1}");
+          printer.accept("{\"foo\":1}");
+        });
 
     // then
     Assertions.assertThat(out.toString())

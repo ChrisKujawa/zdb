@@ -7,10 +7,12 @@
  */
 package io.zell.zdb.journal.file;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import io.camunda.zeebe.journal.CorruptedJournalException;
 import io.camunda.zeebe.journal.JournalException;
+import org.agrona.IoUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -22,9 +24,8 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentSkipListMap;
-import org.agrona.IoUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
+import static com.google.common.base.Preconditions.checkNotNull;
 
 /** Create new segments. Load existing segments from the disk. Keep track of all segments. */
 final class SegmentsManager implements AutoCloseable {
@@ -55,10 +56,11 @@ final class SegmentsManager implements AutoCloseable {
   public void close() {
     segments
         .values()
-        .forEach(segment -> {
-          LOG.debug("Closing segment: {}", segment);
-          segment.close();
-        });
+        .forEach(
+            segment -> {
+              LOG.debug("Closing segment: {}", segment);
+              segment.close();
+            });
 
     currentSegment = null;
   }
@@ -144,10 +146,7 @@ final class SegmentsManager implements AutoCloseable {
       } catch (EmptySegmentException ese) {
         // here we know the segment was empty, likely to an incomplete write or async preparation
         // we skip the segment
-        LOG.trace(
-            "Expected to read segment {}, but failed (potential due to corruption or incompleteness) will skip segment.",
-            file.getName(),
-            ese);
+         LOG.trace("Expected to read segment {}, but failed (potential due to corruption or incompleteness) will skip segment.", file.getName(), ese);
       }
     }
 
@@ -159,12 +158,12 @@ final class SegmentsManager implements AutoCloseable {
       return new SegmentDescriptorReader().readFrom(buffer);
     } catch (final IndexOutOfBoundsException e) {
       throw new JournalException(
-          String.format(
-              "Expected to read descriptor of segment '%s', but nothing was read.", fileName),
-          e);
+              String.format(
+                      "Expected to read descriptor of segment '%s', but nothing was read.", fileName),
+              e);
     } catch (final IllegalStateException e) {
       throw new CorruptedJournalException(
-          String.format("Couldn't read or recognize version of segment '%s'.", fileName), e);
+              String.format("Couldn't read or recognize version of segment '%s'.", fileName), e);
     }
   }
 
@@ -174,34 +173,32 @@ final class SegmentsManager implements AutoCloseable {
 
     if (readBytes == 0) {
       throw new JournalException(
-          String.format(
-              "Expected to read the version byte from segment '%s' but nothing was read.",
-              fileName));
+              String.format(
+                      "Expected to read the version byte from segment '%s' but nothing was read.",
+                      fileName));
     } else if (readBytes == -1) {
       throw new CorruptedJournalException(
-          String.format(
-              "Expected to read the version byte from segment '%s' but got EOF instead.",
-              fileName));
+              String.format(
+                      "Expected to read the version byte from segment '%s' but got EOF instead.",
+                      fileName));
     }
 
     return buffer.get(0);
   }
-
   private static final ByteOrder ENDIANNESS = ByteOrder.LITTLE_ENDIAN;
 
   private MappedByteBuffer mapSegment(final FileChannel channel, final long segmentSize)
-      throws IOException {
+          throws IOException {
     final var mappedSegment = channel.map(FileChannel.MapMode.READ_WRITE, 0, segmentSize);
     mappedSegment.order(ENDIANNESS);
 
     return mappedSegment;
   }
-
   Segment loadExistingSegment(
-      final Path segmentFile, final long lastWrittenAsqn, final JournalIndex journalIndex) {
+          final Path segmentFile, final long lastWrittenAsqn, final JournalIndex journalIndex) {
 
     try (final var channel =
-        FileChannel.open(segmentFile, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
+                 FileChannel.open(segmentFile, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
       MappedByteBuffer mappedSegment;
       final var initialMappedLength = Files.size(segmentFile);
       mappedSegment = mapSegment(channel, initialMappedLength);
@@ -216,19 +213,20 @@ final class SegmentsManager implements AutoCloseable {
       return loadSegment(segmentFile, mappedSegment, descriptor, lastWrittenAsqn, journalIndex);
     } catch (final IOException e) {
       throw new JournalException(
-          String.format("Failed to load existing segment %s", segmentFile), e);
+              String.format("Failed to load existing segment %s", segmentFile), e);
     }
   }
 
   /* ---- Internal methods ------ */
   private Segment loadSegment(
-      final Path file,
-      final MappedByteBuffer buffer,
-      final SegmentDescriptor descriptor,
-      final long lastWrittenAsqn,
-      final JournalIndex journalIndex) {
+          final Path file,
+          final MappedByteBuffer buffer,
+          final SegmentDescriptor descriptor,
+          final long lastWrittenAsqn,
+          final JournalIndex journalIndex) {
     return new Segment(descriptor, buffer, lastWrittenAsqn, journalIndex);
   }
+
 
   /** Returns an array of valid log segments sorted by their id which may be empty but not null. */
   private List<File> getSortedLogSegments() {

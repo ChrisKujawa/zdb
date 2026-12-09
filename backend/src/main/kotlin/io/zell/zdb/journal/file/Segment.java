@@ -17,14 +17,15 @@
  */
 package io.zell.zdb.journal.file;
 
-import static com.google.common.base.MoreObjects.toStringHelper;
-import static com.google.common.base.Preconditions.checkState;
-
 import com.google.common.collect.Sets;
+import org.agrona.IoUtil;
+
 import java.nio.ByteOrder;
 import java.nio.MappedByteBuffer;
 import java.util.Set;
-import org.agrona.IoUtil;
+
+import static com.google.common.base.MoreObjects.toStringHelper;
+import static com.google.common.base.Preconditions.checkState;
 
 /**
  * Log segment.
@@ -139,4 +140,5 @@ final class Segment implements AutoCloseable {
   public String toString() {
     return toStringHelper(this).add("id", id()).add("index", index()).toString();
   }
+
 }

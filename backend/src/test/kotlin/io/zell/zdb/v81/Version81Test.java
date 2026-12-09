@@ -243,13 +243,12 @@ public class Version81Test {
       final var expectedJson =
           OBJECT_MAPPER.readTree(
               """
-              {"position":13,"sourceRecordPosition":10,"key":%d,"recordType":"EVENT",
-              "valueType":"PROCESS_INSTANCE","intent":"ELEMENT_ACTIVATED","requestId":-1,
-              "requestStreamId":-2147483648,"protocolVersion":3,"brokerVersion":"8.1.18",
-              "recordValue":{"bpmnProcessId":"%s","version":%d,"processDefinitionKey":%d,
-              "processInstanceKey":%d,"elementId":"process","flowScopeKey":-1,
-              "bpmnElementType":"PROCESS","parentProcessInstanceKey":-1,"parentElementInstanceKey":-1}}\
-              """
+                    {"position":13,"sourceRecordPosition":10,"key":%d,"recordType":"EVENT",
+                    "valueType":"PROCESS_INSTANCE","intent":"ELEMENT_ACTIVATED","requestId":-1,
+                    "requestStreamId":-2147483648,"protocolVersion":3,"brokerVersion":"8.1.18",
+                    "recordValue":{"bpmnProcessId":"%s","version":%d,"processDefinitionKey":%d,
+                    "processInstanceKey":%d,"elementId":"process","flowScopeKey":-1,
+                    "bpmnElementType":"PROCESS","parentProcessInstanceKey":-1,"parentElementInstanceKey":-1}}"""
                   .formatted(
                       processInstanceKey,
                       BPMN_PROCESS_ID,
@@ -270,8 +269,9 @@ public class Version81Test {
               .filter(record -> record.component6() == ValueType.PROCESS_INSTANCE)
               .filter(record -> record.component7() == ProcessInstanceIntent.ELEMENT_ACTIVATED)
               .filter(record -> record.getPiRelatedValue() != null)
-              .filter(record ->
-                  record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
+              .filter(
+                  record ->
+                      record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
               .findFirst();
 
       // then
@@ -873,20 +873,18 @@ public class Version81Test {
     @Test
     public void shouldListProcesses() {
       // given
-      final var processState =
-          new ProcessState(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
+      final var processState = new ProcessState(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
       final var processes = new HashMap<Long, String>();
 
       // when
-      processState.listProcesses((key, valueJson) ->
-          processes.put(
-              new UnsafeBuffer(key).getLong(Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
-              valueJson));
+      processState.listProcesses(
+          (key, valueJson) ->
+              processes.put(
+                  new UnsafeBuffer(key).getLong(Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
+                  valueJson));
 
       // then
-      assertThat(processes)
-          .containsKey(metadata.firstProcessKey())
-          .containsKey(metadata.secondProcessKey());
+      assertThat(processes).containsKey(metadata.firstProcessKey()).containsKey(metadata.secondProcessKey());
     }
 
     @Test
@@ -912,9 +910,7 @@ public class Version81Test {
       assertThat(jsonNode.get("resourceName").asText()).isEqualTo(PROCESS_RESOURCE_NAME);
       assertThat(jsonNode.get("version").asInt()).isEqualTo(PROCESS_VERSION);
       final var resource =
-          new String(
-              Base64.getDecoder().decode(jsonNode.get("resource").asText()),
-              StandardCharsets.UTF_8);
+          new String(Base64.getDecoder().decode(jsonNode.get("resource").asText()), StandardCharsets.UTF_8);
       assertThat(resource)
           .contains("<process id=\"process\"")
           .contains("id=\"task\"")
@@ -927,8 +923,7 @@ public class Version81Test {
       final var processes = new ArrayList<String>();
 
       // when
-      final var processState =
-          new ProcessState(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
+      final var processState = new ProcessState(ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION));
       processState.processDetails(0xCAFE, (k, v) -> processes.add(v));
 
       // then
@@ -1134,15 +1129,13 @@ public class Version81Test {
           .isEqualTo(metadata.firstProcessKey());
       assertThat(incident.get("processInstanceKey").asLong())
           .isEqualTo(metadata.processInstanceKey());
-      assertThat(incident.get("elementInstanceKey").asLong())
-          .isEqualTo(INCIDENT_ELEMENT_INSTANCE_KEY);
+      assertThat(incident.get("elementInstanceKey").asLong()).isEqualTo(INCIDENT_ELEMENT_INSTANCE_KEY);
       assertThat(incident.get("elementId").asText()).isEqualTo("incidentTask");
       assertThat(incident.get("errorMessage").asText())
           .isEqualTo("failed to evaluate expression '{bar:foo}': no variable found for name 'foo'");
       assertThat(incident.get("errorType").asText())
           .isEqualTo(ErrorType.IO_MAPPING_ERROR.toString());
-      assertThat(incident.get("variableScopeKey").asLong())
-          .isEqualTo(INCIDENT_ELEMENT_INSTANCE_KEY);
+      assertThat(incident.get("variableScopeKey").asLong()).isEqualTo(INCIDENT_ELEMENT_INSTANCE_KEY);
       assertThat(incident.get("jobKey").asLong()).isEqualTo(-1);
     }
 

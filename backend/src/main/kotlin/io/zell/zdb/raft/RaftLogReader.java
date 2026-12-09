@@ -16,14 +16,16 @@
  */
 package io.zell.zdb.raft;
 
+
 import io.zell.zdb.log.records.IndexedRaftLogEntryImpl;
+
 import java.util.Iterator;
 
 public interface RaftLogReader extends Iterator<IndexedRaftLogEntryImpl>, AutoCloseable {
 
-  long seek(long index);
+    long seek(long index);
 
-  long seekToAsqn(final long asqn);
+    long seekToAsqn(final long asqn);
 
-  void close();
+    void close();
 }

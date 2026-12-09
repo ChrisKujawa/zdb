@@ -154,13 +154,14 @@ public final class SnapshotGeneratorSupport {
     final var runtimePath = ZeebePaths.Companion.getRuntimePath(snapshotTarget.toFile(), "1");
     final var incidentKeys = new ArrayList<Long>();
     new IncidentState(runtimePath)
-        .listIncidents(json -> {
-          try {
-            incidentKeys.add(OBJECT_MAPPER.readTree(json).get("key").asLong());
-          } catch (Exception e) {
-            throw new RuntimeException(e);
-          }
-        });
+        .listIncidents(
+            json -> {
+              try {
+                incidentKeys.add(OBJECT_MAPPER.readTree(json).get("key").asLong());
+              } catch (Exception e) {
+                throw new RuntimeException(e);
+              }
+            });
     Assertions.assertThat(incidentKeys)
         .as("expected exactly one incident in the snapshot")
         .hasSize(1);

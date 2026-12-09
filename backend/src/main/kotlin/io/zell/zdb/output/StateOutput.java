@@ -49,32 +49,33 @@ public final class StateOutput {
     final var keyFormatters = chooseKeyFormatters(keyFormat);
 
     new JsonPrinter(out)
-        .surround(printer -> {
-          final var zeebeDbReader = new ZeebeDbReader(partitionPath);
-          if (noColumnFamilyGiven(columnFamilyName)) {
-            zeebeDbReader.visitDBWithJsonValues(
-                ((cfName, key, valueJson) -> {
-                  final var cf = ZbColumnFamilies.valueOf(cfName);
-                  printer.accept(
-                      String.format(
-                          ENTRY_FORMAT,
-                          cf,
-                          keyFormatters.forColumnFamily(cf).formatKey(key),
-                          valueJson));
-                }));
-          } else {
-            final var cf = ZbColumnFamilies.valueOf(columnFamilyName.toUpperCase());
-            zeebeDbReader.visitDBWithPrefix(
-                cf,
-                ((key, valueJson) ->
-                    printer.accept(
-                        String.format(
-                            ENTRY_FORMAT,
-                            cf,
-                            keyFormatters.forColumnFamily(cf).formatKey(key),
-                            valueJson))));
-          }
-        });
+        .surround(
+            (printer) -> {
+              final var zeebeDbReader = new ZeebeDbReader(partitionPath);
+              if (noColumnFamilyGiven(columnFamilyName)) {
+                zeebeDbReader.visitDBWithJsonValues(
+                    ((cfName, key, valueJson) -> {
+                      final var cf = ZbColumnFamilies.valueOf(cfName);
+                      printer.accept(
+                          String.format(
+                              ENTRY_FORMAT,
+                              cf,
+                              keyFormatters.forColumnFamily(cf).formatKey(key),
+                              valueJson));
+                    }));
+              } else {
+                final var cf = ZbColumnFamilies.valueOf(columnFamilyName.toUpperCase());
+                zeebeDbReader.visitDBWithPrefix(
+                    cf,
+                    ((key, valueJson) ->
+                        printer.accept(
+                            String.format(
+                                ENTRY_FORMAT,
+                                cf,
+                                keyFormatters.forColumnFamily(cf).formatKey(key),
+                                valueJson))));
+              }
+            });
   }
 
   private static KeyFormatters chooseKeyFormatters(final String keyFormat) {

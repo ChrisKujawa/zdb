@@ -113,9 +113,7 @@ class Version85Test {
     final var status = raftStatus.details();
 
     // then
-    assertThat(status.meta().commitIndex())
-        .as("no commit index in the meta store for 8.5")
-        .isZero();
+    assertThat(status.meta().commitIndex()).as("no commit index in the meta store for 8.5").isZero();
     assertThat(status.meta().term()).isEqualTo(1);
     assertThat(status.meta().lastFlushedIndex()).isEqualTo(15);
     assertThat(status.config().term()).isZero();
@@ -156,8 +154,7 @@ class Version85Test {
   @Test
   void shouldThrowWhenReadStatusFromNonExistingLog() {
     // given
-    final var nonExistingLogPath =
-        ZeebePaths.Companion.getLogPath(new File("/tmp/doesntExist"), PARTITION);
+    final var nonExistingLogPath = ZeebePaths.Companion.getLogPath(new File("/tmp/doesntExist"), PARTITION);
 
     // when / then
     assertThatThrownBy(() -> new LogStatus(nonExistingLogPath))
@@ -221,15 +218,15 @@ class Version85Test {
     final var expectedJson =
         OBJECT_MAPPER.readTree(
             """
-            {"position":62,"sourceRecordPosition":61,"key":-1,"recordType":"COMMAND_REJECTION",
-            "valueType":"PROCESS_INSTANCE_CREATION","intent":"CREATE","rejectionType":"NOT_FOUND",
-            "rejectionReason":"Expected to find process definition with process ID 'nonExisting', but none found",
-            "requestId":-1,"requestStreamId":-2147483648,"protocolVersion":4,"brokerVersion":"8.5.0",
-            "recordVersion":1,
-            "recordValue":{"bpmnProcessId":"nonExisting","processDefinitionKey":0,"processInstanceKey":-1,
-            "version":-1,"variables":"gA==","fetchVariables":[],
-            "startInstructions":[],"tenantId":"<default>"}}
-            """);
+                    {"position":62,"sourceRecordPosition":61,"key":-1,"recordType":"COMMAND_REJECTION",
+                    "valueType":"PROCESS_INSTANCE_CREATION","intent":"CREATE","rejectionType":"NOT_FOUND",
+                    "rejectionReason":"Expected to find process definition with process ID 'nonExisting', but none found",
+                    "requestId":-1,"requestStreamId":-2147483648,"protocolVersion":4,"brokerVersion":"8.5.0",
+                    "recordVersion":1,
+                    "recordValue":{"bpmnProcessId":"nonExisting","processDefinitionKey":0,"processInstanceKey":-1,
+                    "version":-1,"variables":"gA==","fetchVariables":[],
+                    "startInstructions":[],"tenantId":"<default>"}}
+                    """);
     final var logContentReader = new LogContentReader(logPath());
     logContentReader.filterForRejections();
 
@@ -260,33 +257,31 @@ class Version85Test {
     final var expectedJson =
         OBJECT_MAPPER.readTree(
             String.format(
-                "{"
-                    + "\"position\":12,"
-                    + "\"sourceRecordPosition\":5,"
-                    + "\"key\":%d,"
-                    + "\"recordType\":\"EVENT\","
-                    + "\"valueType\":\"PROCESS_INSTANCE\","
-                    + "\"intent\":\"ELEMENT_ACTIVATED\","
-                    + "\"requestId\":-1,"
-                    + "\"requestStreamId\":-2147483648,"
-                    + "\"protocolVersion\":4,"
-                    + "\"brokerVersion\":\"8.5.0\","
-                    + "\"recordVersion\":1,"
-                    + "\"recordValue\":{"
-                    + "\"bpmnElementType\":\"PROCESS\","
-                    + "\"elementId\":\"process\","
-                    + "\"bpmnProcessId\":\"process\","
-                    + "\"version\":1,"
-                    + "\"processDefinitionKey\":%d,"
-                    + "\"processInstanceKey\":%d,"
-                    + "\"flowScopeKey\":-1,"
-                    + "\"bpmnEventType\":\"UNSPECIFIED\","
-                    + "\"parentProcessInstanceKey\":-1,"
-                    + "\"parentElementInstanceKey\":-1,"
-                    + "\"tenantId\":\"<default>\"}}",
-                metadata.processInstanceKey(),
-                metadata.firstProcessKey(),
-                metadata.processInstanceKey()));
+                "{" +
+                    "\"position\":12," +
+                    "\"sourceRecordPosition\":5," +
+                    "\"key\":%d," +
+                    "\"recordType\":\"EVENT\"," +
+                    "\"valueType\":\"PROCESS_INSTANCE\"," +
+                    "\"intent\":\"ELEMENT_ACTIVATED\"," +
+                    "\"requestId\":-1," +
+                    "\"requestStreamId\":-2147483648," +
+                    "\"protocolVersion\":4," +
+                    "\"brokerVersion\":\"8.5.0\"," +
+                    "\"recordVersion\":1," +
+                    "\"recordValue\":{" +
+                    "\"bpmnElementType\":\"PROCESS\"," +
+                    "\"elementId\":\"process\"," +
+                    "\"bpmnProcessId\":\"process\"," +
+                    "\"version\":1," +
+                    "\"processDefinitionKey\":%d," +
+                    "\"processInstanceKey\":%d," +
+                    "\"flowScopeKey\":-1," +
+                    "\"bpmnEventType\":\"UNSPECIFIED\"," +
+                    "\"parentProcessInstanceKey\":-1," +
+                    "\"parentElementInstanceKey\":-1," +
+                    "\"tenantId\":\"<default>\"}}",
+                metadata.processInstanceKey(), metadata.firstProcessKey(), metadata.processInstanceKey()));
     final var logContentReader = new LogContentReader(logPath());
     logContentReader.filterForProcessInstance(metadata.processInstanceKey());
 
@@ -300,8 +295,7 @@ class Version85Test {
             .filter(record -> record.component6() == ValueType.PROCESS_INSTANCE)
             .filter(record -> record.component7() == ProcessInstanceIntent.ELEMENT_ACTIVATED)
             .filter(record -> record.getPiRelatedValue() != null)
-            .filter(record ->
-                record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
+            .filter(record -> record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
             .findFirst();
 
     // then
@@ -474,11 +468,7 @@ class Version85Test {
     assertThat(outputStream.toString())
         .startsWith(
             "Index Term Position SourceRecordPosition Timestamp Key RecordType ValueType Intent ProcessInstanceKey BPMNElementType")
-        .contains(
-            metadata.processInstanceKey()
-                + 1
-                + " EVENT VARIABLE CREATED "
-                + metadata.processInstanceKey())
+        .contains(metadata.processInstanceKey() + 1 + " EVENT VARIABLE CREATED " + metadata.processInstanceKey())
         .contains(
             "EVENT PROCESS_INSTANCE ELEMENT_ACTIVATING "
                 + metadata.processInstanceKey()
@@ -705,13 +695,10 @@ class Version85Test {
     assertThat(incidentMap).hasSize(1);
     final var incidentRecord =
         OBJECT_MAPPER.readTree(incidentMap.values().iterator().next()).get("incidentRecord");
-    assertThat(incidentRecord.get("errorType").asText())
-        .isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
+    assertThat(incidentRecord.get("errorType").asText()).isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
     assertThat(incidentRecord.get("bpmnProcessId").asText()).isEqualTo("process");
-    assertThat(incidentRecord.get("processDefinitionKey").asLong())
-        .isEqualTo(metadata.firstProcessKey());
-    assertThat(incidentRecord.get("processInstanceKey").asLong())
-        .isEqualTo(metadata.processInstanceKey());
+    assertThat(incidentRecord.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
+    assertThat(incidentRecord.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
     assertThat(incidentRecord.get("elementId").asText()).isEqualTo("incidentTask");
     assertThat(incidentRecord.get("errorMessage").asText())
         .contains("Expected result of the expression 'foo' to be 'NUMBER', but was 'NULL'.")
@@ -725,11 +712,12 @@ class Version85Test {
     final var processes = new HashMap<Long, String>();
 
     // when
-    processState.listProcesses((key, valueJson) ->
-        processes.put(
-            new UnsafeBuffer(key)
-                .getLong(key.length - Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
-            valueJson));
+    processState.listProcesses(
+        (key, valueJson) ->
+            processes.put(
+                new UnsafeBuffer(key)
+                    .getLong(key.length - Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
+                valueJson));
 
     // then
     assertThat(processes)
@@ -754,8 +742,7 @@ class Version85Test {
     assertThat(jsonNode.get("resourceName").asText()).isEqualTo("process.bpmn");
     assertThat(jsonNode.get("version").asInt()).isEqualTo(1);
     final var deployedProcess =
-        new String(
-            Base64.getDecoder().decode(jsonNode.get("resource").asText()), StandardCharsets.UTF_8);
+        new String(Base64.getDecoder().decode(jsonNode.get("resource").asText()), StandardCharsets.UTF_8);
     assertThat(deployedProcess)
         .contains("process id=\"process\"")
         .contains("serviceTask id=\"task\"")
@@ -782,8 +769,7 @@ class Version85Test {
     final var processInstanceKey = metadata.processInstanceKey();
 
     // when
-    final var actualInstanceDetails =
-        new InstanceState(runtimePath()).getInstance(processInstanceKey);
+    final var actualInstanceDetails = new InstanceState(runtimePath()).getInstance(processInstanceKey);
 
     // then
     assertThat(actualInstanceDetails).isNotNull();
@@ -797,8 +783,7 @@ class Version85Test {
     assertThat(processInstanceRecord.get("processDefinitionKey").asLong())
         .isEqualTo(metadata.firstProcessKey());
     assertThat(processInstanceRecord.get("version").asInt()).isEqualTo(1);
-    assertThat(processInstanceRecord.get("processInstanceKey").asLong())
-        .isEqualTo(processInstanceKey);
+    assertThat(processInstanceRecord.get("processInstanceKey").asLong()).isEqualTo(processInstanceKey);
     assertThat(processInstanceRecord.get("elementId").asText()).isEqualTo("process");
     assertThat(processInstanceRecord.get("bpmnElementType").asText())
         .isEqualTo(BpmnElementType.PROCESS.name());
@@ -815,8 +800,7 @@ class Version85Test {
     final var elementInstanceKey = metadata.elementInstanceKey();
 
     // when
-    final var actualInstanceDetails =
-        new InstanceState(runtimePath()).getInstance(elementInstanceKey);
+    final var actualInstanceDetails = new InstanceState(runtimePath()).getInstance(elementInstanceKey);
 
     // then
     assertThat(actualInstanceDetails).isNotNull();
@@ -830,8 +814,7 @@ class Version85Test {
     assertThat(processInstanceRecord.get("processDefinitionKey").asLong())
         .isEqualTo(metadata.firstProcessKey());
     assertThat(processInstanceRecord.get("version").asInt()).isEqualTo(1);
-    assertThat(processInstanceRecord.get("processInstanceKey").asLong())
-        .isEqualTo(processInstanceKey);
+    assertThat(processInstanceRecord.get("processInstanceKey").asLong()).isEqualTo(processInstanceKey);
     assertThat(processInstanceRecord.get("elementId").asText()).isEqualTo("task");
     assertThat(processInstanceRecord.get("bpmnElementType").asText())
         .isEqualTo(BpmnElementType.SERVICE_TASK.name());
@@ -895,8 +878,7 @@ class Version85Test {
 
     // when
     instanceState.listProcessInstances(
-        processInstanceRecordDetails ->
-            processInstanceRecordDetails.getBpmnProcessId().equals("process"),
+        processInstanceRecordDetails -> processInstanceRecordDetails.getBpmnProcessId().equals("process"),
         (key, valueJson) ->
             processes.put(
                 new UnsafeBuffer(key).getLong(Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
@@ -912,26 +894,22 @@ class Version85Test {
     final var incidentTaskKey = incidentTaskElementInstanceKey();
 
     // when
-    final var incidentAsJson =
-        new IncidentState(runtimePath()).incidentDetails(metadata.incidentKey());
+    final var incidentAsJson = new IncidentState(runtimePath()).incidentDetails(metadata.incidentKey());
 
     // then
     assertThat(incidentAsJson).isNotNull();
     final var incident = OBJECT_MAPPER.readTree(incidentAsJson).get("incidentRecord");
     assertThat(incident.get("bpmnProcessId").asText()).isEqualTo("process");
     assertThat(incident.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
-    assertThat(incident.get("processInstanceKey").asLong())
-        .isEqualTo(metadata.processInstanceKey());
+    assertThat(incident.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
     assertThat(incident.get("elementInstanceKey").asLong()).isEqualTo(incidentTaskKey);
     assertThat(incident.get("elementId").asText()).isEqualTo("incidentTask");
     assertThat(incident.get("errorMessage").asText())
         .isEqualTo(
             """
-            Expected result of the expression 'foo' to be 'NUMBER', but was 'NULL'. The evaluation reported the following warnings:
-            [NO_VARIABLE_FOUND] No variable found with name 'foo'\
-            """);
-    assertThat(incident.get("errorType").asText())
-        .isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
+                  Expected result of the expression 'foo' to be 'NUMBER', but was 'NULL'. The evaluation reported the following warnings:
+                  [NO_VARIABLE_FOUND] No variable found with name 'foo'""");
+    assertThat(incident.get("errorType").asText()).isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
     assertThat(incident.get("variableScopeKey").asLong()).isEqualTo(incidentTaskKey);
     assertThat(incident.get("jobKey").asLong()).isEqualTo(-1);
   }
@@ -953,20 +931,16 @@ class Version85Test {
     assertThat(incident.get("key").asLong()).isEqualTo(metadata.incidentKey());
     final var incidentRecord = incident.get("value").get("incidentRecord");
     assertThat(incidentRecord.get("bpmnProcessId").asText()).isEqualTo("process");
-    assertThat(incidentRecord.get("processDefinitionKey").asLong())
-        .isEqualTo(metadata.firstProcessKey());
-    assertThat(incidentRecord.get("processInstanceKey").asLong())
-        .isEqualTo(metadata.processInstanceKey());
+    assertThat(incidentRecord.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
+    assertThat(incidentRecord.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
     assertThat(incidentRecord.get("elementInstanceKey").asLong()).isEqualTo(incidentTaskKey);
     assertThat(incidentRecord.get("elementId").asText()).isEqualTo("incidentTask");
     assertThat(incidentRecord.get("errorMessage").asText())
         .isEqualTo(
             """
-            Expected result of the expression 'foo' to be 'NUMBER', but was 'NULL'. The evaluation reported the following warnings:
-            [NO_VARIABLE_FOUND] No variable found with name 'foo'\
-            """);
-    assertThat(incidentRecord.get("errorType").asText())
-        .isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
+                  Expected result of the expression 'foo' to be 'NUMBER', but was 'NULL'. The evaluation reported the following warnings:
+                  [NO_VARIABLE_FOUND] No variable found with name 'foo'""");
+    assertThat(incidentRecord.get("errorType").asText()).isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
     assertThat(incidentRecord.get("variableScopeKey").asLong()).isEqualTo(incidentTaskKey);
     assertThat(incidentRecord.get("jobKey").asLong()).isEqualTo(-1);
   }
@@ -1011,12 +985,7 @@ class Version85Test {
       throws JsonProcessingException {
     return instances.stream()
         .map(this::readTree)
-        .filter(node ->
-            node.get("elementRecord")
-                .get("processInstanceRecord")
-                .get("elementId")
-                .asText()
-                .equals(elementId))
+        .filter(node -> node.get("elementRecord").get("processInstanceRecord").get("elementId").asText().equals(elementId))
         .findFirst()
         .orElseThrow();
   }
@@ -1024,10 +993,7 @@ class Version85Test {
   private long incidentTaskElementInstanceKey() throws JsonProcessingException {
     final var instances = new ArrayList<String>();
     new InstanceState(runtimePath()).listInstances((key, valueJson) -> instances.add(valueJson));
-    return findInstanceByElementId(instances, "incidentTask")
-        .get("elementRecord")
-        .get("key")
-        .asLong();
+    return findInstanceByElementId(instances, "incidentTask").get("elementRecord").get("key").asLong();
   }
 
   private JsonNode readTree(final String json) {

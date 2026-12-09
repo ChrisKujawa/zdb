@@ -17,14 +17,15 @@
  */
 package io.zell.zdb.journal.file;
 
-import static com.google.common.base.Preconditions.checkState;
-
 import com.google.common.collect.Sets;
 import io.zell.zdb.journal.JournalReader;
 import io.zell.zdb.journal.ReadOnlyJournal;
+
 import java.util.Collection;
 import java.util.Objects;
 import java.util.concurrent.locks.StampedLock;
+
+import static com.google.common.base.Preconditions.checkState;
 
 /** A file based journal. The journal is split into multiple segments files. */
 public final class SegmentedReadOnlyJournal implements ReadOnlyJournal {
@@ -35,7 +36,9 @@ public final class SegmentedReadOnlyJournal implements ReadOnlyJournal {
   private final StampedLock rwlock = new StampedLock();
   private final SegmentsManager segments;
 
-  SegmentedReadOnlyJournal(final JournalIndex journalIndex, final SegmentsManager segments) {
+  SegmentedReadOnlyJournal(
+      final JournalIndex journalIndex,
+      final SegmentsManager segments) {
     this.journalIndex = Objects.requireNonNull(journalIndex, "must specify a journal index");
     this.segments = Objects.requireNonNull(segments, "must specify a journal segments manager");
     this.segments.open();
@@ -53,7 +56,7 @@ public final class SegmentedReadOnlyJournal implements ReadOnlyJournal {
   @Override
   public long getLastIndex() {
     return Long.MAX_VALUE;
-    //    return writer.getLastIndex();
+//    return writer.getLastIndex();
   }
 
   @Override
@@ -65,7 +68,7 @@ public final class SegmentedReadOnlyJournal implements ReadOnlyJournal {
   @Override
   public boolean isEmpty() {
     return false;
-    //    return writer.getNextIndex() - getFirstSegment().index() == 0;
+//    return writer.getNextIndex() - getFirstSegment().index() == 0;
   }
 
   @Override
@@ -144,7 +147,6 @@ public final class SegmentedReadOnlyJournal implements ReadOnlyJournal {
   public void closeReader(final SegmentedJournalReader segmentedJournalReader) {
     readers.remove(segmentedJournalReader);
   }
-
   public JournalIndex getJournalIndex() {
     return journalIndex;
   }

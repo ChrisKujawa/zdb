@@ -15,18 +15,28 @@
  */
 package io.zell.zdb;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import io.camunda.zeebe.db.impl.ZeebeDbConstants;
 import io.camunda.zeebe.protocol.ZbColumnFamilies;
+import io.camunda.zeebe.protocol.record.RecordType;
+import io.camunda.zeebe.protocol.record.RejectionType;
+import io.camunda.zeebe.protocol.record.ValueType;
+import io.camunda.zeebe.protocol.record.intent.ProcessInstanceIntent;
 import io.camunda.zeebe.test.util.MsgPackUtil;
+import io.zell.zdb.log.LogContentReader;
+import io.zell.zdb.log.LogFactory;
+import io.zell.zdb.log.LogStatusDetails;
+import io.zell.zdb.log.records.Record;
 import io.zell.zdb.state.incident.IncidentDetails;
 import io.zell.zdb.state.instance.InstanceState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.NoSuchElementException;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -49,6 +59,201 @@ final class MigrationEdgeCaseTest {
     if (fixture != null) {
       fixture.cleanup();
     }
+  }
+
+  @Test
+  void shouldOmitDefaultSentinelsInLogStatusDetails() {
+    // given
+    final var emptyDetails = new LogStatusDetails();
+
+    final var raftOnlyDetails = new LogStatusDetails();
+    raftOnlyDetails.setLowestIndex(1);
+    raftOnlyDetails.setHighestIndex(3);
+    raftOnlyDetails.setHighestTerm(2);
+
+    // when / then
+    assertThat(emptyDetails.toString()).isEqualTo("{}");
+    assertThat(raftOnlyDetails.toString())
+        .isEqualTo("{\"lowestIndex\":1,\"highestIndex\":3,\"highestTerm\":2}");
+  }
+
+  @Test
+  void shouldPreserveExplicitNullsWhileOmittingDefaultSentinelsInRecordToString() {
+    // given
+    final var emptyObject = new ObjectMapper().createObjectNode();
+    final var recordWithDefaultSentinels =
+        new Record(
+            1L,
+            -1L,
+            100L,
+            2L,
+            RecordType.EVENT,
+            ValueType.PROCESS_INSTANCE,
+            ProcessInstanceIntent.ELEMENT_ACTIVATING,
+            RejectionType.NULL_VAL,
+            "",
+            0L,
+            0,
+            4,
+            "8.8.0",
+            0,
+            "",
+            emptyObject,
+            null);
+    final var recordWithExplicitNulls =
+        new Record(
+            1L,
+            -1L,
+            100L,
+            2L,
+            RecordType.EVENT,
+            ValueType.PROCESS_INSTANCE,
+            ProcessInstanceIntent.ELEMENT_ACTIVATING,
+            null,
+            null,
+            null,
+            0,
+            4,
+            "8.8.0",
+            null,
+            null,
+            emptyObject,
+            null);
+
+    // when / then
+    assertThat(recordWithDefaultSentinels.toString())
+        .isEqualTo(
+            "{\"position\":1,\"sourceRecordPosition\":-1,\"timestamp\":100,\"key\":2,"
+                + "\"recordType\":\"EVENT\",\"valueType\":\"PROCESS_INSTANCE\","
+                + "\"intent\":\"ELEMENT_ACTIVATING\",\"protocolVersion\":4,"
+                + "\"brokerVersion\":\"8.8.0\",\"recordValue\":{}}");
+    assertThat(recordWithExplicitNulls.toString())
+        .isEqualTo(
+            "{\"position\":1,\"sourceRecordPosition\":-1,\"timestamp\":100,\"key\":2,"
+                + "\"recordType\":\"EVENT\",\"valueType\":\"PROCESS_INSTANCE\","
+                + "\"intent\":\"ELEMENT_ACTIVATING\",\"rejectionType\":null,"
+                + "\"rejectionReason\":null,\"requestId\":null,\"protocolVersion\":4,"
+                + "\"brokerVersion\":\"8.8.0\",\"recordVersion\":null,\"authData\":null,"
+                + "\"recordValue\":{}}");
+  }
+
+  @Test
+  void shouldThrowIllegalArgumentExceptionWhenLogPathHasNoFileName() {
+    // when / then
+    assertThatThrownBy(() -> LogFactory.newReader(Path.of("/")))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Expected to extract partition as integer from path, but path was '/'.");
+  }
+
+  @Test
+  void shouldRejectNullRequiredFieldsInRecordConstructor() {
+    // given
+    final var emptyObject = new ObjectMapper().createObjectNode();
+
+    // when / then
+    assertThatThrownBy(() ->
+            new Record(
+                1L,
+                -1L,
+                100L,
+                2L,
+                null,
+                ValueType.PROCESS_INSTANCE,
+                ProcessInstanceIntent.ELEMENT_ACTIVATING,
+                RejectionType.NULL_VAL,
+                "",
+                0L,
+                0,
+                4,
+                "8.8.0",
+                0,
+                "",
+                emptyObject,
+                null))
+        .isInstanceOf(NullPointerException.class)
+        .hasMessage("recordType must not be null");
+    assertThatThrownBy(() ->
+            new Record(
+                1L,
+                -1L,
+                100L,
+                2L,
+                RecordType.EVENT,
+                ValueType.PROCESS_INSTANCE,
+                ProcessInstanceIntent.ELEMENT_ACTIVATING,
+                RejectionType.NULL_VAL,
+                "",
+                0L,
+                0,
+                4,
+                null,
+                0,
+                "",
+                emptyObject,
+                null))
+        .isInstanceOf(NullPointerException.class)
+        .hasMessage("brokerVersion must not be null");
+    assertThatThrownBy(() ->
+            new Record(
+                1L,
+                -1L,
+                100L,
+                2L,
+                RecordType.EVENT,
+                ValueType.PROCESS_INSTANCE,
+                ProcessInstanceIntent.ELEMENT_ACTIVATING,
+                RejectionType.NULL_VAL,
+                "",
+                0L,
+                0,
+                4,
+                "8.8.0",
+                0,
+                "",
+                null,
+                null))
+        .isInstanceOf(NullPointerException.class)
+        .hasMessage("recordValue must not be null");
+  }
+
+  @Test
+  void shouldHonorIteratorContractInLogContentReader() {
+    // given
+    final var logPath = ZeebePaths.getLogPath(fixture.snapshotDir().toFile(), "1");
+    final var expectedRecords = new LogContentReader(logPath).readAll().getRecords();
+    assertThat(expectedRecords).hasSizeGreaterThan(1);
+
+    // when / then: next() without a prior hasNext() returns the first record
+    final var directNextReader = new LogContentReader(logPath);
+    assertThat(directNextReader.next().index()).isEqualTo(expectedRecords.getFirst().index());
+
+    // when / then: repeated hasNext() calls are idempotent and do not drop records
+    final var repeatedHasNextReader = new LogContentReader(logPath);
+    assertThat(repeatedHasNextReader.hasNext()).isTrue();
+    assertThat(repeatedHasNextReader.hasNext()).isTrue();
+    assertThat(repeatedHasNextReader.next().index()).isEqualTo(expectedRecords.getFirst().index());
+    assertThat(repeatedHasNextReader.next().index()).isEqualTo(expectedRecords.get(1).index());
+
+    // when / then: limitToPosition stays sticky across repeated hasNext() calls
+    final var limitedReader = new LogContentReader(logPath);
+    limitedReader.limitToPosition(1L);
+    while (limitedReader.hasNext()) {
+      limitedReader.next();
+    }
+    assertThat(limitedReader.hasNext()).isFalse();
+    assertThat(limitedReader.hasNext()).isFalse();
+    assertThatThrownBy(limitedReader::next).isInstanceOf(NoSuchElementException.class);
+
+    // when / then: filtered-empty and drained readers throw NoSuchElementException
+    final var filteredEmptyReader = new LogContentReader(logPath);
+    filteredEmptyReader.filterForProcessInstance(0xCAFE);
+    assertThatThrownBy(filteredEmptyReader::next).isInstanceOf(NoSuchElementException.class);
+
+    final var drainedReader = new LogContentReader(logPath);
+    while (drainedReader.hasNext()) {
+      drainedReader.next();
+    }
+    assertThatThrownBy(drainedReader::next).isInstanceOf(NoSuchElementException.class);
   }
 
   @Test

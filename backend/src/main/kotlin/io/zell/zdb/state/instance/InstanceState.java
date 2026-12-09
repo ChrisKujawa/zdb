@@ -29,7 +29,9 @@ public class InstanceState {
   private final ObjectMapper objectMapper =
       new ObjectMapper()
           .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
-          .configure(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, true);
+          .configure(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES, true)
+          .configure(DeserializationFeature.ACCEPT_FLOAT_AS_INT, false)
+          .configure(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS, true);
   private final ZeebeDbReader zeebeDbReader;
 
   public InstanceState(Path statePath) {

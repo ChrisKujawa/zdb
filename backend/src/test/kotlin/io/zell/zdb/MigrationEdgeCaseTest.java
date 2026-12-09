@@ -70,19 +70,9 @@ final class MigrationEdgeCaseTest {
   void shouldFailFastWhenCorruptedElementInstanceMissesRequiredFields(@TempDir final Path tempDir)
       throws Exception {
     // given
-    try (final var rocksDb = RocksDB.open(tempDir.toString())) {
-      final byte[] keyBytes = new byte[16];
-      final var keyBuffer = new UnsafeBuffer(keyBytes);
-      keyBuffer.putLong(
-          0, ZbColumnFamilies.ELEMENT_INSTANCE_KEY.getValue(), ZeebeDbConstants.ZB_DB_BYTE_ORDER);
-      keyBuffer.putLong(Long.BYTES, 42L, ZeebeDbConstants.ZB_DB_BYTE_ORDER);
-
-      rocksDb.put(
-          keyBytes,
-          MsgPackUtil.asMsgPackReturnArray(
-              "{\"parentKey\":-1,\"childCount\":0,\"elementRecord\":{\"state\":\"ELEMENT_ACTIVATED\"}}"));
-      rocksDb.flush(new FlushOptions().setWaitForFlush(true));
-    }
+    putRawElementInstanceJson(
+        tempDir,
+        "{\"parentKey\":-1,\"childCount\":0,\"elementRecord\":{\"state\":\"ELEMENT_ACTIVATED\"}}");
 
     final var instanceState = new InstanceState(tempDir);
 
@@ -90,5 +80,64 @@ final class MigrationEdgeCaseTest {
     assertThatThrownBy(() -> instanceState.listProcessInstances(r -> true, (k, v) -> {}))
         .isInstanceOf(RuntimeException.class)
         .hasMessageContaining("Failed to deserialize InstanceDetails");
+  }
+
+  @Test
+  void shouldFailFastWhenElementInstanceContainsFloatForIntegerField(@TempDir final Path tempDir)
+      throws Exception {
+    // given
+    putRawElementInstanceJson(
+        tempDir,
+        """
+        {"parentKey":-1,"multiInstanceLoopCounter":0,"childTerminatedCount":0,\
+        "childCompletedCount":0,"childActivatedCount":0,"childCount":0,\
+        "elementRecord":{"key":1,"state":"ELEMENT_ACTIVATED",\
+        "processInstanceRecord":{"bpmnProcessId":"p","version":1,"processDefinitionKey":123.9,\
+        "processInstanceKey":1,"elementId":"p","flowScopeKey":-1,"bpmnElementType":"PROCESS",\
+        "parentProcessInstanceKey":-1,"parentElementInstanceKey":-1}}}\
+        """);
+
+    final var instanceState = new InstanceState(tempDir);
+
+    // when / then
+    assertThatThrownBy(() -> instanceState.listProcessInstances(r -> true, (k, v) -> {}))
+        .isInstanceOf(RuntimeException.class)
+        .hasMessageContaining("Failed to deserialize InstanceDetails");
+  }
+
+  @Test
+  void shouldFailFastWhenElementInstanceContainsNumericEnumOrdinal(@TempDir final Path tempDir)
+      throws Exception {
+    // given
+    putRawElementInstanceJson(
+        tempDir,
+        """
+        {"parentKey":-1,"multiInstanceLoopCounter":0,"childTerminatedCount":0,\
+        "childCompletedCount":0,"childActivatedCount":0,"childCount":0,\
+        "elementRecord":{"key":1,"state":"ELEMENT_ACTIVATED",\
+        "processInstanceRecord":{"bpmnProcessId":"p","version":1,"processDefinitionKey":123,\
+        "processInstanceKey":1,"elementId":"p","flowScopeKey":-1,"bpmnElementType":0,\
+        "parentProcessInstanceKey":-1,"parentElementInstanceKey":-1}}}\
+        """);
+
+    final var instanceState = new InstanceState(tempDir);
+
+    // when / then
+    assertThatThrownBy(() -> instanceState.listProcessInstances(r -> true, (k, v) -> {}))
+        .isInstanceOf(RuntimeException.class)
+        .hasMessageContaining("Failed to deserialize InstanceDetails");
+  }
+
+  private static void putRawElementInstanceJson(final Path dbDir, final String json)
+      throws Exception {
+    try (final var rocksDb = RocksDB.open(dbDir.toString())) {
+      final byte[] keyBytes = new byte[16];
+      final var keyBuffer = new UnsafeBuffer(keyBytes);
+      keyBuffer.putLong(
+          0, ZbColumnFamilies.ELEMENT_INSTANCE_KEY.getValue(), ZeebeDbConstants.ZB_DB_BYTE_ORDER);
+      keyBuffer.putLong(Long.BYTES, 42L, ZeebeDbConstants.ZB_DB_BYTE_ORDER);
+      rocksDb.put(keyBytes, MsgPackUtil.asMsgPackReturnArray(json));
+      rocksDb.flush(new FlushOptions().setWaitForFlush(true));
+    }
   }
 }

@@ -54,7 +54,6 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Spliterator;
 import java.util.Spliterators;
 import java.util.stream.StreamSupport;
@@ -65,8 +64,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Migrated from the container-based v8.7 integration tests to run against the committed
- * {@code zeebe-states/v8.7.zip} snapshot produced by {@link SnapshotGeneratorV87Test}.
+ * Migrated from the container-based v8.7 integration tests to run against the committed {@code
+ * zeebe-states/v8.7.zip} snapshot produced by {@link SnapshotGeneratorV87Test}.
  */
 public class Version87Test {
 
@@ -101,14 +100,18 @@ public class Version87Test {
     final var status = raftStatus.details();
 
     // then
-    assertThat(status.meta().commitIndex()).as("no commit index in the meta store for 8.7").isZero();
+    assertThat(status.meta().commitIndex())
+        .as("no commit index in the meta store for 8.7")
+        .isZero();
     assertThat(status.meta().term()).isEqualTo(1);
     assertThat(status.meta().lastFlushedIndex()).isEqualTo(15);
     assertThat(status.config().term()).isZero();
     assertThat(status.config().force()).isFalse();
     assertThat(status.config().requiresJointConsensus()).isFalse();
     assertThat(status.config().time())
-        .isBetween(Instant.now().minusSeconds(365L * 24 * 60 * 60).toEpochMilli(), Instant.now().toEpochMilli());
+        .isBetween(
+            Instant.now().minusSeconds(365L * 24 * 60 * 60).toEpochMilli(),
+            Instant.now().toEpochMilli());
     assertThat(status.config().newMembers())
         .hasSize(1)
         .first()
@@ -143,7 +146,8 @@ public class Version87Test {
   @Test
   public void shouldThrowWhenReadStatusFromNonExistingLog() {
     // given
-    final var missingLogPath = ZeebePaths.Companion.getLogPath(new File("/tmp/doesntExist"), PARTITION);
+    final var missingLogPath =
+        ZeebePaths.Companion.getLogPath(new File("/tmp/doesntExist"), PARTITION);
 
     // when / then
     assertThatThrownBy(() -> new LogStatus(missingLogPath))
@@ -231,7 +235,8 @@ public class Version87Test {
 
     // then
     assertThat(rejection).isPresent();
-    final var actualJson = OBJECT_MAPPER.readTree(rejection.get().toString().replaceFirst(TIMESTAMP_REGEX, ""));
+    final var actualJson =
+        OBJECT_MAPPER.readTree(rejection.get().toString().replaceFirst(TIMESTAMP_REGEX, ""));
     assertThat(actualJson).isEqualTo(expectedJson);
   }
 
@@ -251,19 +256,25 @@ public class Version87Test {
             .filter(record -> record.component6() == ValueType.PROCESS_INSTANCE)
             .filter(record -> record.component7() == ProcessInstanceIntent.ELEMENT_ACTIVATED)
             .filter(record -> record.getPiRelatedValue() != null)
-            .filter(record -> record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
+            .filter(record ->
+                record.getPiRelatedValue().getBpmnElementType() == BpmnElementType.PROCESS)
             .findFirst();
 
     // then
     assertThat(piActivated).isPresent();
-    final var actualJson = OBJECT_MAPPER.readTree(piActivated.get().toString().replaceFirst(TIMESTAMP_REGEX, ""));
+    final var actualJson =
+        OBJECT_MAPPER.readTree(piActivated.get().toString().replaceFirst(TIMESTAMP_REGEX, ""));
     final var recordValue = actualJson.get("recordValue");
     assertThat(actualJson.get("valueType").asText()).isEqualTo(ValueType.PROCESS_INSTANCE.name());
-    assertThat(actualJson.get("intent").asText()).isEqualTo(ProcessInstanceIntent.ELEMENT_ACTIVATED.name());
-    assertThat(recordValue.get("bpmnElementType").asText()).isEqualTo(BpmnElementType.PROCESS.name());
+    assertThat(actualJson.get("intent").asText())
+        .isEqualTo(ProcessInstanceIntent.ELEMENT_ACTIVATED.name());
+    assertThat(recordValue.get("bpmnElementType").asText())
+        .isEqualTo(BpmnElementType.PROCESS.name());
     assertThat(recordValue.get("elementId").asText()).isEqualTo("process");
-    assertThat(recordValue.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
-    assertThat(recordValue.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
+    assertThat(recordValue.get("processDefinitionKey").asLong())
+        .isEqualTo(metadata.firstProcessKey());
+    assertThat(recordValue.get("processInstanceKey").asLong())
+        .isEqualTo(metadata.processInstanceKey());
     assertThat(recordValue.get("flowScopeKey").asLong()).isEqualTo(-1L);
   }
 
@@ -429,8 +440,14 @@ public class Version87Test {
     assertThat(outputStream.toString())
         .startsWith(
             "Index Term Position SourceRecordPosition Timestamp Key RecordType ValueType Intent ProcessInstanceKey BPMNElementType")
-        .contains((metadata.processInstanceKey() + 1) + " EVENT VARIABLE CREATED " + metadata.processInstanceKey())
-        .contains("EVENT PROCESS_INSTANCE ELEMENT_ACTIVATING " + metadata.processInstanceKey() + " START_EVENT");
+        .contains(
+            (metadata.processInstanceKey() + 1)
+                + " EVENT VARIABLE CREATED "
+                + metadata.processInstanceKey())
+        .contains(
+            "EVENT PROCESS_INSTANCE ELEMENT_ACTIVATING "
+                + metadata.processInstanceKey()
+                + " START_EVENT");
   }
 
   @Test
@@ -653,12 +670,11 @@ public class Version87Test {
     final var incidents = new ArrayList<String>();
 
     // when
-    experimental.visitDBWithJsonValues(
-        (cf, k, v) -> {
-          if (cf.equals(ZbColumnFamilies.INCIDENTS.name())) {
-            incidents.add(v);
-          }
-        });
+    experimental.visitDBWithJsonValues((cf, k, v) -> {
+      if (cf.equals(ZbColumnFamilies.INCIDENTS.name())) {
+        incidents.add(v);
+      }
+    });
 
     // then
     assertThat(incidents).hasSize(1);
@@ -666,10 +682,12 @@ public class Version87Test {
     final long incidentElementInstanceKey = incidentElementInstanceKey();
     assertThat(incident.get("bpmnProcessId").asText()).isEqualTo("process");
     assertThat(incident.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
-    assertThat(incident.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
+    assertThat(incident.get("processInstanceKey").asLong())
+        .isEqualTo(metadata.processInstanceKey());
     assertThat(incident.get("elementInstanceKey").asLong()).isEqualTo(incidentElementInstanceKey);
     assertThat(incident.get("elementId").asText()).isEqualTo("incidentTask");
-    assertThat(incident.get("errorType").asText()).isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
+    assertThat(incident.get("errorType").asText())
+        .isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
     assertThat(incident.get("variableScopeKey").asLong()).isEqualTo(incidentElementInstanceKey);
   }
 
@@ -680,12 +698,11 @@ public class Version87Test {
     final var processes = new HashMap<Long, String>();
 
     // when
-    processState.listProcesses(
-        (key, valueJson) ->
-            processes.put(
-                new UnsafeBuffer(key)
-                    .getLong(key.length - Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
-                valueJson));
+    processState.listProcesses((key, valueJson) ->
+        processes.put(
+            new UnsafeBuffer(key)
+                .getLong(key.length - Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
+            valueJson));
 
     // then
     assertThat(processes).containsKeys(metadata.firstProcessKey(), metadata.secondProcessKey());
@@ -707,7 +724,10 @@ public class Version87Test {
     assertThat(jsonNode.get("key").asLong()).isEqualTo(metadata.firstProcessKey());
     assertThat(jsonNode.get("resourceName").asText()).isEqualTo("process.bpmn");
     assertThat(jsonNode.get("version").asInt()).isEqualTo(1);
-    assertThat(new String(Base64.getDecoder().decode(jsonNode.get("resource").asText()), StandardCharsets.UTF_8))
+    assertThat(
+            new String(
+                Base64.getDecoder().decode(jsonNode.get("resource").asText()),
+                StandardCharsets.UTF_8))
         .contains("process")
         .contains("incidentTask")
         .contains("taskDefinition type=\"type\"")
@@ -729,21 +749,26 @@ public class Version87Test {
   @Test
   public void shouldGetProcessInstanceDetails() throws JsonProcessingException {
     // given
-    final var actualInstanceDetails = new InstanceState(runtimePath()).getInstance(metadata.processInstanceKey());
+    final var actualInstanceDetails =
+        new InstanceState(runtimePath()).getInstance(metadata.processInstanceKey());
 
     // then
     assertThat(actualInstanceDetails).isNotNull();
     final var instanceAsJson = OBJECT_MAPPER.readTree(actualInstanceDetails);
     final var elementRecord = instanceAsJson.get("elementRecord");
     assertThat(elementRecord.get("key").asLong()).isEqualTo(metadata.processInstanceKey());
-    assertThat(elementRecord.get("state").asText()).isEqualTo(ProcessInstanceIntent.ELEMENT_ACTIVATED.toString());
+    assertThat(elementRecord.get("state").asText())
+        .isEqualTo(ProcessInstanceIntent.ELEMENT_ACTIVATED.toString());
     final var processInstanceRecord = elementRecord.get("processInstanceRecord");
     assertThat(processInstanceRecord.get("bpmnProcessId").asText()).isEqualTo("process");
-    assertThat(processInstanceRecord.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
+    assertThat(processInstanceRecord.get("processDefinitionKey").asLong())
+        .isEqualTo(metadata.firstProcessKey());
     assertThat(processInstanceRecord.get("version").asInt()).isEqualTo(1);
-    assertThat(processInstanceRecord.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
+    assertThat(processInstanceRecord.get("processInstanceKey").asLong())
+        .isEqualTo(metadata.processInstanceKey());
     assertThat(processInstanceRecord.get("elementId").asText()).isEqualTo("process");
-    assertThat(processInstanceRecord.get("bpmnElementType").asText()).isEqualTo(BpmnElementType.PROCESS.name());
+    assertThat(processInstanceRecord.get("bpmnElementType").asText())
+        .isEqualTo(BpmnElementType.PROCESS.name());
     assertThat(processInstanceRecord.get("parentProcessInstanceKey").asLong()).isEqualTo(-1);
     assertThat(processInstanceRecord.get("parentElementInstanceKey").asLong()).isEqualTo(-1);
     assertThat(processInstanceRecord.get("flowScopeKey").asLong()).isEqualTo(-1);
@@ -753,24 +778,30 @@ public class Version87Test {
   @Test
   public void shouldGetElementInstanceDetails() throws JsonProcessingException {
     // given
-    final var actualInstanceDetails = new InstanceState(runtimePath()).getInstance(metadata.elementInstanceKey());
+    final var actualInstanceDetails =
+        new InstanceState(runtimePath()).getInstance(metadata.elementInstanceKey());
 
     // then
     assertThat(actualInstanceDetails).isNotNull();
     final var instanceAsJson = OBJECT_MAPPER.readTree(actualInstanceDetails);
     final var elementRecord = instanceAsJson.get("elementRecord");
     assertThat(elementRecord.get("key").asLong()).isEqualTo(metadata.elementInstanceKey());
-    assertThat(elementRecord.get("state").asText()).isEqualTo(ProcessInstanceIntent.ELEMENT_ACTIVATED.toString());
+    assertThat(elementRecord.get("state").asText())
+        .isEqualTo(ProcessInstanceIntent.ELEMENT_ACTIVATED.toString());
     final var processInstanceRecord = elementRecord.get("processInstanceRecord");
     assertThat(processInstanceRecord.get("bpmnProcessId").asText()).isEqualTo("process");
-    assertThat(processInstanceRecord.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
+    assertThat(processInstanceRecord.get("processDefinitionKey").asLong())
+        .isEqualTo(metadata.firstProcessKey());
     assertThat(processInstanceRecord.get("version").asInt()).isEqualTo(1);
-    assertThat(processInstanceRecord.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
+    assertThat(processInstanceRecord.get("processInstanceKey").asLong())
+        .isEqualTo(metadata.processInstanceKey());
     assertThat(processInstanceRecord.get("elementId").asText()).isEqualTo("task");
-    assertThat(processInstanceRecord.get("bpmnElementType").asText()).isEqualTo(BpmnElementType.SERVICE_TASK.name());
+    assertThat(processInstanceRecord.get("bpmnElementType").asText())
+        .isEqualTo(BpmnElementType.SERVICE_TASK.name());
     assertThat(processInstanceRecord.get("parentProcessInstanceKey").asLong()).isEqualTo(-1);
     assertThat(processInstanceRecord.get("parentElementInstanceKey").asLong()).isEqualTo(-1);
-    assertThat(processInstanceRecord.get("flowScopeKey").asLong()).isEqualTo(metadata.processInstanceKey());
+    assertThat(processInstanceRecord.get("flowScopeKey").asLong())
+        .isEqualTo(metadata.processInstanceKey());
     assertThat(instanceAsJson.get("childCount").asInt()).isEqualTo(0);
   }
 
@@ -837,7 +868,8 @@ public class Version87Test {
 
     // when
     instanceState.listProcessInstances(
-        processInstanceRecordDetails -> processInstanceRecordDetails.getBpmnProcessId().equals("process"),
+        processInstanceRecordDetails ->
+            processInstanceRecordDetails.getBpmnProcessId().equals("process"),
         (key, valueJson) ->
             processes.put(
                 new UnsafeBuffer(key).getLong(Long.BYTES, ZeebeDbConstants.ZB_DB_BYTE_ORDER),
@@ -850,22 +882,26 @@ public class Version87Test {
   @Test
   public void shouldGetIncidentDetails() throws JsonProcessingException {
     // when
-    final var incidentAsJson = new IncidentState(runtimePath()).incidentDetails(metadata.incidentKey());
+    final var incidentAsJson =
+        new IncidentState(runtimePath()).incidentDetails(metadata.incidentKey());
 
     // then
     assertThat(incidentAsJson).isNotNull();
     final var incident = OBJECT_MAPPER.readTree(incidentAsJson).get("incidentRecord");
     assertThat(incident.get("bpmnProcessId").asText()).isEqualTo("process");
     assertThat(incident.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
-    assertThat(incident.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
+    assertThat(incident.get("processInstanceKey").asLong())
+        .isEqualTo(metadata.processInstanceKey());
     assertThat(incident.get("elementInstanceKey").asLong()).isEqualTo(incidentElementInstanceKey());
     assertThat(incident.get("elementId").asText()).isEqualTo("incidentTask");
     assertThat(incident.get("errorMessage").asText())
         .isEqualTo(
             """
             Expected result of the expression 'foo' to be 'NUMBER', but was 'NULL'. The evaluation reported the following warnings:
-            [NO_VARIABLE_FOUND] No variable found with name 'foo'""");
-    assertThat(incident.get("errorType").asText()).isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
+            [NO_VARIABLE_FOUND] No variable found with name 'foo'\
+            """);
+    assertThat(incident.get("errorType").asText())
+        .isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
     assertThat(incident.get("variableScopeKey").asLong()).isEqualTo(incidentElementInstanceKey());
     assertThat(incident.get("jobKey").asLong()).isEqualTo(-1);
   }
@@ -886,17 +922,23 @@ public class Version87Test {
     assertThat(incident.get("key").asLong()).isEqualTo(metadata.incidentKey());
     final var incidentRecord = incident.get("value").get("incidentRecord");
     assertThat(incidentRecord.get("bpmnProcessId").asText()).isEqualTo("process");
-    assertThat(incidentRecord.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
-    assertThat(incidentRecord.get("processInstanceKey").asLong()).isEqualTo(metadata.processInstanceKey());
-    assertThat(incidentRecord.get("elementInstanceKey").asLong()).isEqualTo(incidentElementInstanceKey());
+    assertThat(incidentRecord.get("processDefinitionKey").asLong())
+        .isEqualTo(metadata.firstProcessKey());
+    assertThat(incidentRecord.get("processInstanceKey").asLong())
+        .isEqualTo(metadata.processInstanceKey());
+    assertThat(incidentRecord.get("elementInstanceKey").asLong())
+        .isEqualTo(incidentElementInstanceKey());
     assertThat(incidentRecord.get("elementId").asText()).isEqualTo("incidentTask");
     assertThat(incidentRecord.get("errorMessage").asText())
         .isEqualTo(
             """
             Expected result of the expression 'foo' to be 'NUMBER', but was 'NULL'. The evaluation reported the following warnings:
-            [NO_VARIABLE_FOUND] No variable found with name 'foo'""");
-    assertThat(incidentRecord.get("errorType").asText()).isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
-    assertThat(incidentRecord.get("variableScopeKey").asLong()).isEqualTo(incidentElementInstanceKey());
+            [NO_VARIABLE_FOUND] No variable found with name 'foo'\
+            """);
+    assertThat(incidentRecord.get("errorType").asText())
+        .isEqualTo(ErrorType.EXTRACT_VALUE_ERROR.toString());
+    assertThat(incidentRecord.get("variableScopeKey").asLong())
+        .isEqualTo(incidentElementInstanceKey());
     assertThat(incidentRecord.get("jobKey").asLong()).isEqualTo(-1);
   }
 
@@ -959,11 +1001,14 @@ public class Version87Test {
     assertThat(elementRecord.get("state").asText()).isEqualTo(state.toString());
     final var processInstanceRecord = elementRecord.get("processInstanceRecord");
     assertThat(processInstanceRecord.get("bpmnProcessId").asText()).isEqualTo("process");
-    assertThat(processInstanceRecord.get("processDefinitionKey").asLong()).isEqualTo(metadata.firstProcessKey());
+    assertThat(processInstanceRecord.get("processDefinitionKey").asLong())
+        .isEqualTo(metadata.firstProcessKey());
     assertThat(processInstanceRecord.get("version").asInt()).isEqualTo(1);
-    assertThat(processInstanceRecord.get("processInstanceKey").asLong()).isEqualTo(processInstanceKey);
+    assertThat(processInstanceRecord.get("processInstanceKey").asLong())
+        .isEqualTo(processInstanceKey);
     assertThat(processInstanceRecord.get("elementId").asText()).isEqualTo(elementId);
-    assertThat(processInstanceRecord.get("bpmnElementType").asText()).isEqualTo(bpmnElementType.name());
+    assertThat(processInstanceRecord.get("bpmnElementType").asText())
+        .isEqualTo(bpmnElementType.name());
     assertThat(processInstanceRecord.get("parentProcessInstanceKey").asLong()).isEqualTo(-1);
     assertThat(processInstanceRecord.get("parentElementInstanceKey").asLong()).isEqualTo(-1);
     assertThat(processInstanceRecord.get("flowScopeKey").asLong()).isEqualTo(flowScopeKey);

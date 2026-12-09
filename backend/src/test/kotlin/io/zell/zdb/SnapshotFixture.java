@@ -30,10 +30,10 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Reads and writes the pre-committed {@code zeebe-states/<version>.zip} snapshots used across all
- * version-specific test classes: {@link #unzip} for golden/behavior tests that consume a
- * snapshot, {@link #pack}/{@link #copyDirectory}/{@link #deleteRecursively} for
- * `SnapshotGenerator*Test` classes that produce one. Keeping both directions in one place avoids
- * every version repeating its own zip/copy/cleanup plumbing.
+ * version-specific test classes: {@link #unzip} for golden/behavior tests that consume a snapshot,
+ * {@link #pack}/{@link #copyDirectory}/{@link #deleteRecursively} for `SnapshotGenerator*Test`
+ * classes that produce one. Keeping both directions in one place avoids every version repeating its
+ * own zip/copy/cleanup plumbing.
  */
 public record SnapshotFixture(Path snapshotDir, SnapshotMetadata metadata) {
 
@@ -57,7 +57,8 @@ public record SnapshotFixture(Path snapshotDir, SnapshotMetadata metadata) {
 
     final Path snapshotDir = tempRoot.resolve("zeebe-states/" + version);
     final SnapshotMetadata metadata =
-        OBJECT_MAPPER.readValue(snapshotDir.resolve("metadata.json").toFile(), SnapshotMetadata.class);
+        OBJECT_MAPPER.readValue(
+            snapshotDir.resolve("metadata.json").toFile(), SnapshotMetadata.class);
     return new SnapshotFixture(snapshotDir, metadata);
   }
 
@@ -74,34 +75,32 @@ public record SnapshotFixture(Path snapshotDir, SnapshotMetadata metadata) {
         var paths = Files.walk(versionDir)) {
       paths
           .filter(p -> !Files.isDirectory(p))
-          .forEach(
-              p -> {
-                try {
-                  zos.putNextEntry(new ZipEntry(baseDir.relativize(p).toString()));
-                  Files.copy(p, zos);
-                  zos.closeEntry();
-                } catch (IOException e) {
-                  throw new UncheckedIOException(e);
-                }
-              });
+          .forEach(p -> {
+            try {
+              zos.putNextEntry(new ZipEntry(baseDir.relativize(p).toString()));
+              Files.copy(p, zos);
+              zos.closeEntry();
+            } catch (IOException e) {
+              throw new UncheckedIOException(e);
+            }
+          });
     }
   }
 
   public static void copyDirectory(final Path source, final Path target) throws IOException {
     try (var paths = Files.walk(source)) {
-      paths.forEach(
-          src -> {
-            try {
-              final Path dest = target.resolve(source.relativize(src));
-              if (Files.isDirectory(src)) {
-                Files.createDirectories(dest);
-              } else {
-                Files.copy(src, dest, StandardCopyOption.REPLACE_EXISTING);
-              }
-            } catch (IOException e) {
-              throw new UncheckedIOException(e);
-            }
-          });
+      paths.forEach(src -> {
+        try {
+          final Path dest = target.resolve(source.relativize(src));
+          if (Files.isDirectory(src)) {
+            Files.createDirectories(dest);
+          } else {
+            Files.copy(src, dest, StandardCopyOption.REPLACE_EXISTING);
+          }
+        } catch (IOException e) {
+          throw new UncheckedIOException(e);
+        }
+      });
     }
   }
 

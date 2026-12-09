@@ -31,11 +31,10 @@ public final class IncidentOutput {
 
   public static void writeList(final PrintStream out, final Path partitionPath) {
     new JsonPrinter(out)
-        .surround(
-            (printer) -> {
-              final var incidentState = new IncidentState(partitionPath);
-              incidentState.listIncidents(printer::accept);
-            });
+        .surround(printer -> {
+          final var incidentState = new IncidentState(partitionPath);
+          incidentState.listIncidents(printer::accept);
+        });
   }
 
   public static String entity(final Path partitionPath, final long key) {

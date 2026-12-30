@@ -202,9 +202,6 @@
                 <version>${plugin.version.spotless}</version>
                 <configuration>
                     <java>
-                        <includes>
-                            <include>src/**/*.java</include>
-                        </includes>
                         <googleJavaFormat/>
                     </java>
                 </configuration>

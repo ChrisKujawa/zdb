@@ -65,7 +65,8 @@ git add backend/src/test/resources/zeebe-states/v8.8.zip && git commit -m "test:
 
 ## Build from source
 
-ZDB is a multi-module Java 21+ Maven project. To build all components,
+ZDB is a multi-module Java Maven project (JDK 25+ required to build all modules, as
+`frontend` depends on JavaFX 28; project bytecode targets Java 21). To build all components,
 run the command: `mvn clean install -DskipTests` in the root folder.
 
 The resulting ZDB cli can be found in the folder `cli/target`, i.e.

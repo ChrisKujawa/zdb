@@ -12,7 +12,8 @@ before doing.
 
 ZDB (Zeebe Debugger) is a CLI + JavaFX GUI for inspecting a Zeebe partition's on-disk
 state (RocksDB snapshot/runtime) and log stream when a cluster is broken and exporters
-haven't captured what happened. Java 21+, multi-module Maven. Supports Zeebe versions
+haven't captured what happened. Multi-module Java Maven project (bytecode targets Java
+21; building the full reactor requires JDK 25+ for JavaFX 28). Supports Zeebe versions
 8.1 through 8.8 (see `README.md` for full usage).
 
 ## Modules
@@ -27,7 +28,9 @@ All modules use standard Maven source roots (`src/main/java`; `backend` tests li
 
 ## Build & verify
 
-No Maven wrapper: use the system `mvn` (Java 21+ required). CI runs `mvn -B license:check spotless:check verify`
+No Maven wrapper: use the system `mvn` (JDK 25+ required for the full reactor because
+`frontend` compiles against JavaFX 28 class files; `backend` and `cli` only need JDK
+21+). CI runs `mvn -B license:check spotless:check verify`
 against the whole reactor; this project is small enough that module-scoped builds are
 a convenience for a fast inner loop, not a hard requirement the way they are in large
 monorepos.

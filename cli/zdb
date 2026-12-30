@@ -1,6 +1,12 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 DIR="$(dirname "$0")"
-JAR="$DIR/target/zdb-*.jar"
+shopt -s nullglob
+JARS=("$DIR"/target/cli-*-jar-with-dependencies.jar)
+if [ "${#JARS[@]}" -eq 0 ]; then
+  echo "Error: no cli-*-jar-with-dependencies.jar found under $DIR/target" >&2
+  exit 1
+fi
 
-java --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED -jar "$JAR" $@
+exec java --add-exports=java.base/jdk.internal.misc=ALL-UNNAMED -jar "${JARS[0]}" "$@"

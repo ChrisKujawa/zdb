@@ -67,6 +67,9 @@
                         <id>default-cli</id>
                         <configuration>
                             <mainClass>io.zell.zdb.frontend.ZdbFrontendMain</mainClass>
+                            <options>
+                                <option>--add-exports=java.base/jdk.internal.misc=ALL-UNNAMED</option>
+                            </options>
                             <launcher>app</launcher>
                             <jlinkZipName>app</jlinkZipName>
                             <jlinkImageName>app</jlinkImageName>
@@ -95,6 +98,9 @@
                                     <mainClass>io.zell.zdb.frontend.ZdbFrontendMain</mainClass>
                                     <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
                                 </manifest>
+                                <manifestEntries>
+                                    <Add-Exports>java.base/jdk.internal.misc</Add-Exports>
+                                </manifestEntries>
                             </archive>
                             <descriptorRefs>
                                 <descriptorRef>jar-with-dependencies</descriptorRef>

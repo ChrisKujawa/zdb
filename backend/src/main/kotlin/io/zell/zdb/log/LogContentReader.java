@@ -18,9 +18,7 @@ package io.zell.zdb.log;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.atomix.raft.storage.log.entry.SerializedApplicationEntry;
 import io.camunda.zeebe.logstreams.impl.log.LoggedEventImpl;
 import io.camunda.zeebe.protocol.impl.encoding.MsgPackConverter;
@@ -44,14 +42,8 @@ public class LogContentReader implements Iterator<PersistedRecord> {
 
   private static final int PROTOCOL_VERSION_83 = 4;
 
-  private final ObjectMapper objectMapper =
-      JsonMapper.builder()
-          .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-          .enable(DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS)
-          .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
-          .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
-          .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
-          .build();
+  private static final ObjectMapper OBJECT_MAPPER =
+      new ObjectMapper().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
   private final RaftLogReader reader;
   private Predicate<PersistedRecord> isInLimit = record -> true;
   private Predicate<ApplicationRecord> applicationRecordFilter = null;
@@ -164,8 +156,8 @@ public class LogContentReader implements Iterator<PersistedRecord> {
     JsonNode recordValue;
     ProcessInstanceRelatedValue pInstanceRelatedValue;
     try {
-      recordValue = objectMapper.readTree(valueJson);
-      pInstanceRelatedValue = objectMapper.readValue(valueJson, ProcessInstanceRelatedValue.class);
+      recordValue = OBJECT_MAPPER.readTree(valueJson);
+      pInstanceRelatedValue = OBJECT_MAPPER.readValue(valueJson, ProcessInstanceRelatedValue.class);
     } catch (JsonProcessingException e) {
       throw new RuntimeException("Failed to parse record value JSON", e);
     }

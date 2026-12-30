@@ -15,9 +15,7 @@
  */
 package io.zell.zdb.log.records;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.camunda.zeebe.protocol.record.value.BpmnElementType;
 
-@JsonIgnoreProperties(ignoreUnknown = true)
 public record ProcessInstanceRelatedValue(
     Long processInstanceKey, BpmnElementType bpmnElementType, Long processDefinitionKey) {}

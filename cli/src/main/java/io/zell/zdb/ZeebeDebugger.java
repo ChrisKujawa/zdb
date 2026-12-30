@@ -26,7 +26,9 @@ import picocli.AutoComplete.GenerateCompletion;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.IVersionProvider;
+import picocli.CommandLine.Model.CommandSpec;
 import picocli.CommandLine.RunLast;
+import picocli.CommandLine.Spec;
 
 @Command(
     name = "zdb",
@@ -43,7 +45,8 @@ import picocli.CommandLine.RunLast;
       StateCommand.class
     })
 public class ZeebeDebugger implements Callable<Integer> {
-  private static CommandLine cli;
+
+  @Spec private CommandSpec spec;
 
   /**
    * Disables the error stream to prevent IllegalAccess warnings to be logged.
@@ -57,17 +60,19 @@ public class ZeebeDebugger implements Callable<Integer> {
 
   public static void main(String[] args) {
     disableWarning();
-    cli =
-        new CommandLine(new ZeebeDebugger())
-            .setExecutionStrategy(new RunLast())
-            .setCaseInsensitiveEnumValuesAllowed(true);
-    final int exitcode = cli.execute(args);
+    final int exitcode = createCommandLine().execute(args);
     System.exit(exitcode);
+  }
+
+  static CommandLine createCommandLine() {
+    return new CommandLine(new ZeebeDebugger())
+        .setExecutionStrategy(new RunLast())
+        .setCaseInsensitiveEnumValuesAllowed(true);
   }
 
   @Override
   public Integer call() {
-    cli.usage(System.out);
+    spec.commandLine().usage(System.out);
     return 0;
   }
 

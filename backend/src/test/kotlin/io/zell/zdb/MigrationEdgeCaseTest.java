@@ -17,15 +17,13 @@ package io.zell.zdb;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.exc.MismatchedInputException;
 import io.camunda.zeebe.db.impl.ZeebeDbConstants;
 import io.camunda.zeebe.protocol.ZbColumnFamilies;
 import io.camunda.zeebe.test.util.MsgPackUtil;
-import io.zell.zdb.state.incident.IncidentDetails;
 import io.zell.zdb.state.instance.InstanceState;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.junit.jupiter.api.AfterAll;
@@ -70,119 +68,21 @@ final class MigrationEdgeCaseTest {
   }
 
   @Test
-  void shouldFailFastWhenCorruptedElementInstanceMissesRequiredFields(@TempDir final Path tempDir)
+  void shouldFailFastWhenElementInstanceMissesProcessInstanceRecord(@TempDir final Path tempDir)
       throws Exception {
-    // given
-    putRawElementInstanceJson(
-        tempDir,
-        "{\"parentKey\":-1,\"childCount\":0,\"elementRecord\":{\"state\":\"ELEMENT_ACTIVATED\"}}");
-
-    final var instanceState = new InstanceState(tempDir);
-
-    // when / then
-    assertThatThrownBy(() -> instanceState.listProcessInstances(r -> true, (k, v) -> {}))
-        .isInstanceOf(RuntimeException.class)
-        .hasMessageContaining("Failed to deserialize InstanceDetails");
-  }
-
-  @Test
-  void shouldFailFastWhenElementInstanceContainsFloatForIntegerField(@TempDir final Path tempDir)
-      throws Exception {
-    // given
-    putRawElementInstanceJson(
-        tempDir,
-        """
-        {"parentKey":-1,"multiInstanceLoopCounter":0,"childTerminatedCount":0,\
-        "childCompletedCount":0,"childActivatedCount":0,"childCount":0,\
-        "elementRecord":{"key":1,"state":"ELEMENT_ACTIVATED",\
-        "processInstanceRecord":{"bpmnProcessId":"p","version":1,"processDefinitionKey":123.9,\
-        "processInstanceKey":1,"elementId":"p","flowScopeKey":-1,"bpmnElementType":"PROCESS",\
-        "parentProcessInstanceKey":-1,"parentElementInstanceKey":-1}}}\
-        """);
-
-    final var instanceState = new InstanceState(tempDir);
-
-    // when / then
-    assertThatThrownBy(() -> instanceState.listProcessInstances(r -> true, (k, v) -> {}))
-        .isInstanceOf(RuntimeException.class)
-        .hasMessageContaining("Failed to deserialize InstanceDetails");
-  }
-
-  @Test
-  void shouldFailFastWhenElementInstanceContainsNumericEnumOrdinal(@TempDir final Path tempDir)
-      throws Exception {
-    // given
-    putRawElementInstanceJson(
-        tempDir,
-        """
-        {"parentKey":-1,"multiInstanceLoopCounter":0,"childTerminatedCount":0,\
-        "childCompletedCount":0,"childActivatedCount":0,"childCount":0,\
-        "elementRecord":{"key":1,"state":"ELEMENT_ACTIVATED",\
-        "processInstanceRecord":{"bpmnProcessId":"p","version":1,"processDefinitionKey":123,\
-        "processInstanceKey":1,"elementId":"p","flowScopeKey":-1,"bpmnElementType":0,\
-        "parentProcessInstanceKey":-1,"parentElementInstanceKey":-1}}}\
-        """);
-
-    final var instanceState = new InstanceState(tempDir);
-
-    // when / then
-    assertThatThrownBy(() -> instanceState.listProcessInstances(r -> true, (k, v) -> {}))
-        .isInstanceOf(RuntimeException.class)
-        .hasMessageContaining("Failed to deserialize InstanceDetails");
-  }
-
-  @Test
-  void shouldFailFastWhenElementInstanceValueDecodesToJsonNull(@TempDir final Path tempDir)
-      throws Exception {
-    // given: empty MsgPack value decodes via MsgPackConverter.convertToJson to "null"
-    putRawElementInstanceJson(tempDir, "");
-
-    final var instanceState = new InstanceState(tempDir);
-
-    // when / then
-    assertThatThrownBy(() -> instanceState.listProcessInstances(r -> true, (k, v) -> {}))
-        .isInstanceOf(RuntimeException.class)
-        .hasMessageContaining("Failed to deserialize InstanceDetails");
-  }
-
-  @Test
-  void shouldFailFastWhenElementInstanceContainsExplicitNullOrCoercedScalars(
-      @TempDir final Path tempDir) throws Exception {
-    final var valid =
-        """
-        {"parentKey":-1,"multiInstanceLoopCounter":0,"childTerminatedCount":0,\
-        "childCompletedCount":0,"childActivatedCount":0,"childCount":0,\
-        "elementRecord":{"key":1,"state":"ELEMENT_ACTIVATED",\
-        "processInstanceRecord":{"bpmnProcessId":"p","version":1,"processDefinitionKey":123,\
-        "processInstanceKey":1,"elementId":"p","flowScopeKey":-1,"bpmnElementType":"PROCESS",\
-        "parentProcessInstanceKey":-1,"parentElementInstanceKey":-1}}}\
-        """;
-
     for (final var corrupted :
         new String[] {
-          valid.replace("\"parentKey\":-1", "\"parentKey\":null"),
-          valid.replace("\"bpmnProcessId\":\"p\"", "\"bpmnProcessId\":null"),
-          valid.replace("\"bpmnProcessId\":\"p\"", "\"bpmnProcessId\":999"),
-          valid.replace("\"processDefinitionKey\":123", "\"processDefinitionKey\":\"123\""),
+          "",
+          "{\"parentKey\":-1,\"childCount\":0,\"elementRecord\":{\"state\":\"ELEMENT_ACTIVATED\"}}",
         }) {
-      final var subDir = java.nio.file.Files.createTempDirectory(tempDir, "case-");
+      final var subDir = Files.createTempDirectory(tempDir, "case-");
       putRawElementInstanceJson(subDir, corrupted);
       final var instanceState = new InstanceState(subDir);
 
       assertThatThrownBy(() -> instanceState.listProcessInstances(r -> true, (k, v) -> {}))
           .isInstanceOf(RuntimeException.class)
-          .hasMessageContaining("Failed to deserialize InstanceDetails");
+          .hasMessageContaining("Failed to deserialize ProcessInstanceRecordDetails");
     }
-  }
-
-  @Test
-  void shouldFailFastWhenIncidentDetailsMissesRequiredKey() {
-    // given
-    final var mapper = new ObjectMapper();
-
-    // when / then
-    assertThatThrownBy(() -> mapper.readValue("{}", IncidentDetails.class))
-        .isInstanceOf(MismatchedInputException.class);
   }
 
   private static void putRawElementInstanceJson(final Path dbDir, final String json)

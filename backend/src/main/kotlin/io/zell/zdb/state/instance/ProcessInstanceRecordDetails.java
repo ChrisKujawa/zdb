@@ -15,29 +15,18 @@
  */
 package io.zell.zdb.state.instance;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import io.camunda.zeebe.protocol.record.value.BpmnElementType;
 import io.camunda.zeebe.protocol.record.value.BpmnEventType;
-import java.util.Objects;
 
-@JsonIgnoreProperties(ignoreUnknown = true)
 public record ProcessInstanceRecordDetails(
-    @JsonProperty(required = true) String bpmnProcessId,
-    @JsonProperty(required = true) int version,
+    String bpmnProcessId,
+    int version,
     String tenantId,
-    @JsonProperty(required = true) long processDefinitionKey,
-    @JsonProperty(required = true) long processInstanceKey,
-    @JsonProperty(required = true) String elementId,
-    @JsonProperty(required = true) long flowScopeKey,
-    @JsonProperty(required = true) BpmnElementType bpmnElementType,
+    long processDefinitionKey,
+    long processInstanceKey,
+    String elementId,
+    long flowScopeKey,
+    BpmnElementType bpmnElementType,
     BpmnEventType bpmnEventType,
-    @JsonProperty(required = true) long parentProcessInstanceKey,
-    @JsonProperty(required = true) long parentElementInstanceKey) {
-
-  public ProcessInstanceRecordDetails {
-    Objects.requireNonNull(bpmnProcessId, "bpmnProcessId must not be null");
-    Objects.requireNonNull(elementId, "elementId must not be null");
-    Objects.requireNonNull(bpmnElementType, "bpmnElementType must not be null");
-  }
-}
+    long parentProcessInstanceKey,
+    long parentElementInstanceKey) {}

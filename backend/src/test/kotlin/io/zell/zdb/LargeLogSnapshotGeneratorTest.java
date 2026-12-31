@@ -93,7 +93,7 @@ class LargeLogSnapshotGeneratorTest {
     SnapshotFixture.deleteRecursively(SNAPSHOT_TARGET);
     SnapshotFixture.copyDirectory(TEMP_DIR.toPath(), SNAPSHOT_TARGET);
 
-    final var runtimePath = ZeebePaths.Companion.getRuntimePath(SNAPSHOT_TARGET.toFile(), "1");
+    final var runtimePath = ZeebePaths.getRuntimePath(SNAPSHOT_TARGET.toFile(), "1");
     final var incidentKeys = new ArrayList<Long>();
     new IncidentState(runtimePath)
         .listIncidents(json -> {

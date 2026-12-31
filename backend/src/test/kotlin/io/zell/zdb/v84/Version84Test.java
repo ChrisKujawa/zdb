@@ -146,7 +146,7 @@ public class Version84Test {
     @Test
     void shouldThrowWhenReadStatusFromNonExistingLog() {
       // given
-      final var path = ZeebePaths.Companion.getLogPath(new File("/tmp/doesntExist"), PARTITION);
+      final var path = ZeebePaths.getLogPath(new File("/tmp/doesntExist"), PARTITION);
 
       // when - throw
       assertThatThrownBy(() -> new LogStatus(path))
@@ -903,11 +903,11 @@ public class Version84Test {
   }
 
   private static Path runtimePath() {
-    return ZeebePaths.Companion.getRuntimePath(snapshotDir.toFile(), PARTITION);
+    return ZeebePaths.getRuntimePath(snapshotDir.toFile(), PARTITION);
   }
 
   private static Path logPath() {
-    return ZeebePaths.Companion.getLogPath(snapshotDir.toFile(), PARTITION);
+    return ZeebePaths.getLogPath(snapshotDir.toFile(), PARTITION);
   }
 
   private static JsonNode incidentRecord() throws JsonProcessingException {

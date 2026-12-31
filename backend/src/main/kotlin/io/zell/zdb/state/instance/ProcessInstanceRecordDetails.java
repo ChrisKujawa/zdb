@@ -13,10 +13,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.zell.zdb.state.incident
+package io.zell.zdb.state.instance;
 
-import kotlinx.serialization.Serializable
+import io.camunda.zeebe.protocol.record.value.BpmnElementType;
+import io.camunda.zeebe.protocol.record.value.BpmnEventType;
 
-@Serializable
-data class IncidentDetails(val key: Long, ) {
-}
+public record ProcessInstanceRecordDetails(
+    String bpmnProcessId,
+    int version,
+    String tenantId,
+    long processDefinitionKey,
+    long processInstanceKey,
+    String elementId,
+    long flowScopeKey,
+    BpmnElementType bpmnElementType,
+    BpmnEventType bpmnEventType,
+    long parentProcessInstanceKey,
+    long parentElementInstanceKey) {}

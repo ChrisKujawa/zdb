@@ -21,10 +21,10 @@ haven't captured what happened. Multi-module Java Maven project (bytecode target
 | Module     | Contents                                                                |
 |------------|--------------------------------------------------------------------------|
 | `backend`  | Core logic: state/log/raft readers, `ZeebeDbReader`, per-version tests   |
-| `cli`      | picocli-based CLI facade (`ZeebeDebugger`, `IncidentCommand`, ...; no test sources yet) |
+| `cli`      | picocli-based CLI facade (`ZeebeDebugger`, `IncidentCommand`, ...) and tests |
 | `frontend` | JavaFX GUI (currently untested, no test sources)                         |
 
-All modules use standard Maven source roots (`src/main/java`; `backend` tests live in `backend/src/test/java`).
+All modules use standard Maven source roots (`src/main/java`; tests live in `backend/src/test/java` and `cli/src/test/java`).
 
 ## Build & verify
 

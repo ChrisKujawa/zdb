@@ -13,21 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.zell.zdb.log
+package io.zell.zdb.log.records;
 
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
+public interface PersistedRecord {
+  long index();
 
-@Serializable
-class LogStatusDetails constructor() {
-    var lowestRecordPosition = Long.MAX_VALUE
-    var highestRecordPosition = Long.MIN_VALUE
-    var lowestIndex = Long.MAX_VALUE
-    var highestIndex = Long.MIN_VALUE
-    var highestTerm = Long.MIN_VALUE
+  long term();
 
-    override fun toString(): String {
-        return Json.encodeToString(this)
-    }
+  String toString();
+
+  String asColumnString();
 }
